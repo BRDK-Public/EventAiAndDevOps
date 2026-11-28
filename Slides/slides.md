@@ -1938,6 +1938,88 @@ transition: SPØRGSMÅL
 
 ---
 layout: default
+class: factory-slide dark-slide
+---
+
+<div class="kicker">SOFTWARE FACTORY · LIVE DEMO</div>
+
+# A software factory<br><span class="accent">in one task</span>
+
+<p class="factory-lead">One label in. One proven pull request out. No human in the loop until review.</p>
+
+<div class="factory-flow">
+  <div class="factory-station is-human">
+    <span>01 · TICKET</span>
+    <b>Ready ticket</b>
+    <small>Human adds <code>ready-for-agent</code> to a GitHub issue</small>
+    <em>HUMAN</em>
+  </div>
+  <mdi-arrow-right />
+  <div class="factory-station is-gate" v-click>
+    <span>02 · TRIGGER</span>
+    <b>Assign Implementer</b>
+    <small>Actions checks write access, then assigns Copilot</small>
+    <em>DETERMINISTIC</em>
+  </div>
+  <mdi-arrow-right />
+  <div class="factory-station is-agent" v-click>
+    <span>03 · IMPLEMENTER</span>
+    <b>Copilot on BUILDSERVER</b>
+    <small>Failing test → <code>as build</code> → ARsim → fix</small>
+    <i class="factory-loop"><mdi-refresh /> max 3 runs</i>
+    <em>AGENT</em>
+  </div>
+  <mdi-arrow-right />
+  <div class="factory-station is-gate" v-click>
+    <span>04 · AUTOMATED CHECK</span>
+    <b>Build + ARsim E2E</b>
+    <small>Same runner, same tests, independent verdict on the PR</small>
+    <em>DETERMINISTIC</em>
+  </div>
+  <mdi-arrow-right />
+  <div class="factory-station is-human" v-click>
+    <span>05 · REVIEW</span>
+    <b>Draft PR + Evidence</b>
+    <small>Read the evidence, <code>@copilot</code> for rework, merge</small>
+    <em>HUMAN</em>
+  </div>
+</div>
+
+<div class="factory-brakes" v-click>
+  <span>THREE BRAKES</span>
+  <div><mdi-shield-check-outline /><b>Automated check</b></div>
+  <div><mdi-counter /><b>3-run cap</b></div>
+  <div><mdi-account-check-outline /><b>Human review</b></div>
+</div>
+
+<div class="final-formula factory-slots" v-click>
+  <span>GITHUB ISSUES</span><i>+</i><span>GITHUB ACTIONS</span><i>+</i><span>COPILOT CLOUD AGENT</span><i>+</i><span>SELF-HOSTED RUNNER</span><b>= SOFTWARE FACTORY</b>
+</div>
+
+<div class="slide-id">24b</div>
+
+<!--
+Workflow 02 fra sidste slide - implementeringen - er det man kalder en software factory: et system af agenter, der omdanner tickets til pull requests uden at et menneske er i loopet, indtil der skal reviewes.
+
+Vores er så simpel som den kan blive: én task. Implementer-tasken.
+
+[CLICK] Når et menneske sætter labelen ready-for-agent på et issue, starter en GitHub Action. Den tjekker at personen har skriveadgang - repoet er offentligt, så alle kan oprette issues - og assigner så issuet til Copilot.
+
+[CLICK] Copilot kører på vores egen self-hosted build-server, BUILDSERVER, hvor Automation Studio og ARsim er installeret. Den skriver først en fejlende test, bygger med as CLI, kører simulationen og itererer. Maks tre fulde kørsler - så stopper den og viser hvad den har.
+
+[CLICK] Den deterministiske gate: samme build og samme ARsim-tests kører igen på pull requesten. Agenten bliver ikke sin egen dommer.
+
+[CLICK] Til sidst et menneske: læs evidensen, skriv @copilot hvis der skal rettes, og merge.
+
+[CLICK] Tre bremser: automated check, loftet på tre forsøg og human review. Hver trigger er en speeder - uden bremser bliver det en slop-kanon. Start langsomt, åbn op når bremserne har gjort sig fortjent til tillid.
+
+[CLICK] Og hele fabrikken er bygget af hyldevarer: GitHub Issues, Actions, Copilot cloud agent og en self-hosted runner.
+
+DEMO: Sæt labelen live på demo-ticketet og vis at Actions-runnet starter. Skift til backup-PR'en fra generalprøven, og kig tilbage på det live run til sidst.
+-->
+
+---
+layout: default
 class: devops-cover ai-workshop-cover dark-slide
 ---
 

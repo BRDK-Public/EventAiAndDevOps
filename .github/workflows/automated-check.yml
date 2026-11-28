@@ -1,0 +1,40 @@
+# Automated check of the software factory: a deterministic gate that builds the
+# Automation Studio project and runs the ARsim end-to-end suite on every pull request,
+# independently of whatever the Implementer task reported.
+name: Automated Check
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - DevOps/DevOpsDemo/**
+      - .github/workflows/automated-check.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: automated-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-simulate:
+    # Never run code from forks on the self-hosted runner: this repo is public.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, brdk-public]
+    timeout-minutes: 45
+
+    defaults:
+      run:
+        working-directory: DevOps/DevOpsDemo
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Build and run ARsim end-to-end tests
+        shell: pwsh
+        run: .\tests\run-integration-tests.ps1

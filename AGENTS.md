@@ -11,6 +11,8 @@ tool (`as-cli`) to be available on `PATH` for command-backed workflows. Before r
 skill, verify that the host can discover it. If a required skill or the CLI is unavailable, report
 that prerequisite and do not invent schema details, hardware metadata, or project-editing
 procedures. The CLI requires Windows and a compatible local Automation Studio installation.
+When running as the software factory's Implementer task, follow **Software Factory** below instead
+of stopping on a missing plugin skill.
 
 Each skill is an entry point. Invoke the owning skill first and follow that skill's own routing
 instructions for any additional material; do not pre-load unrelated skill content.
@@ -211,6 +213,42 @@ their syntax, links, scopes, and internal consistency instead.
   optional scope such as `feat(capper):`) and reference the issue in the body: `Refs #<issue>`.
 - Open the PR into `main` with `Closes #<issue>` in the body and the ARSim evidence block from
   `automation-studio`.
+
+## Software Factory
+
+You are the **Implementer task** when Copilot cloud agent was assigned a `ready-for-agent` issue by
+`.github/workflows/assign-implementer.yml`. Vocabulary is in `GLOSSARY.md`. You run unattended on the
+self-hosted Windows runner `BUILDSERVER`; nobody answers questions mid-run, so record assumptions in
+the PR instead of asking.
+
+- **Skills.** `copilot-setup-steps.yml` copies the `as-skills` plugin into `.agents/skills/`. If an
+  owning skill is still missing, continue with this file's rules and the existing code as examples,
+  and list the missing skill under Evidence. Never commit the copied skill folders.
+- **Branch.** Work on the `copilot/*` branch the agent creates; it replaces the `feature/<issue>-<slug>`
+  convention for factory runs.
+- **Test first.** Before changing PLC code, add the ticket's acceptance criteria as a failing
+  `Test-Step` in `DevOps/DevOpsDemo/tests/run-integration-tests.ps1` (the suite the Automated check
+  runs), and mirror each case in `tests/test_machine_sim.py` so both suites stay in sync.
+- **Loop.** From `DevOps/DevOpsDemo/`, run `.\tests\run-integration-tests.ps1`; it builds, starts
+  ARsim and runs every step. Use `.\as.exe build` for quick compile checks between runs. Do **at
+  most 3** full integration runs. When the suite is green, or after the third red run, stop changing
+  code and open the PR.
+- **Pull request.** Always end with a draft PR into `main` whose body contains `Closes #<issue>`
+  and this Evidence block, filled from the last run:
+
+  ```markdown
+  ## Evidence
+  - Result: GREEN | RED
+  - Integration runs used: <n>/3
+  - Build: <as build result line>
+  - Tests: <"X passed, Y failed, Z total" line>
+  - Failing steps: <names, or none>
+  - Assumptions and missing skills: <list, or none>
+  ```
+
+- **Out of bounds.** Do not edit `.github/`, `AGENTS.md`, `GLOSSARY.md`, `.agents/`, or `Slides/`;
+  the factory's own instructions change only through human review. Never run `as transfer`, never
+  touch `C:\ReleaseServer`, and never create tags or releases.
 
 ## Documentation Lookup
 
