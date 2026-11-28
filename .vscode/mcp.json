@@ -1,6 +1,14 @@
 {
   "servers": {
-    "as-help": {
+    "br-community": {
+      "command": "${env:APPDATA}\\br-community-mcp\\br-community-mcp.exe",
+      "args": [
+        "run",
+        "--directory",
+        "${env:APPDATA}\\br-community-mcp"
+      ]
+    },
+    "as-help-6": {
       "command": "${env:APPDATA}\\as-help-mcp\\as-help-server.exe",
       "args": [
         "--help-root",
