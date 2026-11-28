@@ -2115,6 +2115,52 @@ Det er nok til en overraskende stor del af en DevOps pipeline - og det er det, v
 
 ---
 layout: default
+class: factory-slide dark-slide
+---
+
+<div class="kicker">WORKSHOP 02 · WHAT A CLI ENABLES</div>
+
+# The software<br><span class="accent">factory</span>
+
+<p class="factory-subtitle">When Automation Studio is programmable, the whole loop can run on a build server: from issue to pull request.</p>
+
+<SoftwareFactory />
+
+<div class="factory-takeaway" v-click="4">
+  <mdi-console-line />
+  <strong>A programmatic interface enables automated workflows. <span class="accent">The human still owns the merge.</span></strong>
+</div>
+
+<div class="slide-id">31</div>
+
+<!--
+Når Automation Studio kan styres programmatisk, åbner det for noget der rækker ud over en klassisk pipeline.
+
+[CLICK]
+Et menneske skriver et issue: hvad er behovet, og hvorfor. Når det er klart nok, sætter man et label på - f.eks. "agent-ready". Det label er i sig selv en gate.
+
+[CLICK]
+En build server holder øje med nye issues. Den henter issuet og repoet ned, og en agent går i gang:
+Den implementerer ændringen og skriver tests, guidet af de skills og MCP-servere Lars viste.
+Den bygger og tester i ARsim med de samme as-kommandoer, som vi lige har set.
+En frisk agent reviewer resultatet op imod issuet.
+Fejler noget, looper den: fix, test igen - indtil gates er grønne, eller den stopper og spørger på issuet.
+
+[CLICK]
+Resultatet er ikke bare kode, men en pull request med diff, testresultater og logbog som evidens.
+Og et menneske beslutter: merge eller send tilbage.
+
+I OT er rammerne vigtige: kun ARsim, ingen transfer til rigtige maskiner, et budget på tid og forsøg, og stop ved usikkerhed.
+
+[CLICK]
+Det er Lars' implementation-workflow - bare kørt på en server i stedet for på en laptop.
+Det kræver ikke noget nyt værktøj. Det kræver bare, at alt kan køres uden en mus.
+
+Transition: Lad os se hvordan as CLI selv bliver testet.
+-->
+
+---
+layout: default
 class: as-cli-demo-slide dark-slide
 ---
 
@@ -2147,7 +2193,7 @@ class: as-cli-demo-slide dark-slide
   <strong>Protects quality. Builds confidence. Catches issues early.</strong>
 </div>
 
-<div class="slide-id">31</div>
+<div class="slide-id">32</div>
 
 <!--
 KORT VERSION (ca. 3 min)
@@ -2182,7 +2228,7 @@ class: machine-demo-slide dark-slide
   <BottleConveyor state="running" :count="42" />
 </div>
 
-<div class="slide-id">32</div>
+<div class="slide-id">33</div>
 
 <!--
 Indtil nu har vi kigget på as CLI som et softwareprojekt.
@@ -2308,7 +2354,7 @@ class: hmi-testing-slide dark-slide
   <p>Start machine &bull; Change recipe &bull; Acknowledge alarm &bull; Verify status indication</p>
 </div>
 
-<div class="slide-id">33</div>
+<div class="slide-id">34</div>
 
 <!--
 Den sidste demo handler om noget som traditionelt har været svært at automatisere.
@@ -2407,7 +2453,7 @@ class: devops-mountain-slide dark-slide
   <b>Success comes from taking the next step, not from reaching the summit immediately.</b>
 </div>
 
-<div class="slide-id">34</div>
+<div class="slide-id">35</div>
 
 <!--
 The goal of DevOps is not to build a perfect CI/CD system overnight.
@@ -2457,7 +2503,7 @@ class: working-in-progress dark-slide
   <p>Do you have suggestions for our next priorities?</p>
 </div>
 
-<div class="slide-id">35</div>
+<div class="slide-id">36</div>
 
 <!--
 
@@ -2538,7 +2584,7 @@ class: questions-slide dark-slide
 
 <div class="questions-footer"><span>THANK YOU</span><i></i><b>B&amp;R INDUSTRIAL AUTOMATION &middot; AGENTIC ENGINEERING + DEVOPS</b></div>
 
-<div class="slide-id">36</div>
+<div class="slide-id">37</div>
 
 ---
 layout: default

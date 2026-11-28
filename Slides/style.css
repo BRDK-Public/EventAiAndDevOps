@@ -7779,6 +7779,51 @@ ul {
   line-height: 1.25;
 }
 
+.factory-slide h1 {
+  font-size: 62px;
+  line-height: 0.88;
+}
+
+.factory-subtitle {
+  margin: 10px 0 0;
+  color: #b8c0c5;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.factory-takeaway {
+  display: flex;
+  max-width: 1140px;
+  min-height: 70px;
+  align-items: center;
+  gap: 14px;
+  margin: 26px auto 0;
+  padding: 12px 18px;
+  border-left: 5px solid var(--br-orange);
+  background: rgba(255, 122, 0, 0.12);
+}
+
+.factory-takeaway svg {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  color: var(--br-orange);
+}
+
+.factory-takeaway strong {
+  color: var(--white);
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.factory-slide .factory-takeaway code {
+  padding: 1px 6px;
+  border-radius: 0;
+  color: var(--br-orange);
+  background: rgba(0, 0, 0, 0.35);
+  font: 600 17px/1 'IBM Plex Mono', monospace;
+}
+
 .as-cli-consumer-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 240px));
