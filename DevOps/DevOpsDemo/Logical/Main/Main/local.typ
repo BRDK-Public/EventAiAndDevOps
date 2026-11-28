@@ -3,6 +3,7 @@ TYPE
 	hmi_typ : 	STRUCT 
 		startMachine : BOOL;
 		stopMachine : BOOL;
+		resetCounter : BOOL;
 		abortMachine : BOOL;
 		clearMachine : BOOL;
 		packmlState : STRING[40];
