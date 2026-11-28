@@ -140,7 +140,62 @@ def test_13_full_production_cycle(as_cli: AsCli):
     wait_for_all_modules_in_state(as_cli, STATE_STOPPED)
 
 
-def test_14_full_production_cycle_with_100_bottles(as_cli: AsCli):
+def test_14_reset_counter_while_stopped(as_cli: AsCli):
+    write_main(as_cli, "hmi.startMachine", True)
+    wait_for_all_modules_in_state(as_cli, STATE_EXECUTE)
+
+    counter_before = read_counter(as_cli)
+    as_cli.write_var("hw.di_bottleReady", True, task=CONVEYOR_TASK)
+    time.sleep(0.1)
+    as_cli.write_var("hw.di_bottleReady", False, task=CONVEYOR_TASK)
+    wait_until_counter_reaches(as_cli, counter_before + 1, STATE_TIMEOUT_SECONDS)
+
+    write_main(as_cli, "hmi.stopMachine", True)
+    wait_for_all_modules_in_state(as_cli, STATE_STOPPED)
+    write_main(as_cli, "hmi.resetCounter", True)
+    as_cli.wait_until(
+        "hmi.resetCounter to be consumed while stopped",
+        lambda: not read_bool(as_cli.read_var("hmi.resetCounter", task=ROOT_MODULE)),
+        timeout=STATE_TIMEOUT_SECONDS,
+        interval=0.05,
+    )
+    assert read_counter(as_cli) == 0, "productionCycleCount was not reset while stopped"
+
+
+def test_15_reset_counter_is_ignored_while_executing(as_cli: AsCli):
+    write_main(as_cli, "hmi.startMachine", True)
+    wait_for_all_modules_in_state(as_cli, STATE_EXECUTE)
+
+    counter_before = read_counter(as_cli)
+    as_cli.write_var("hw.di_bottleReady", True, task=CONVEYOR_TASK)
+    time.sleep(0.1)
+    as_cli.write_var("hw.di_bottleReady", False, task=CONVEYOR_TASK)
+    expected_counter = counter_before + 1
+    wait_until_counter_reaches(as_cli, expected_counter, STATE_TIMEOUT_SECONDS)
+
+    write_main(as_cli, "hmi.resetCounter", True)
+    try:
+        as_cli.wait_until(
+            "hmi.resetCounter to be consumed while executing",
+            lambda: not read_bool(as_cli.read_var("hmi.resetCounter", task=ROOT_MODULE)),
+            timeout=STATE_TIMEOUT_SECONDS,
+            interval=0.05,
+        )
+    finally:
+        counter_while_executing = read_counter(as_cli)
+        write_main(as_cli, "hmi.stopMachine", True)
+        wait_for_all_modules_in_state(as_cli, STATE_STOPPED)
+
+    assert counter_while_executing == expected_counter, (
+        f"productionCycleCount changed while reset was ignored "
+        f"(expected {expected_counter}, got {counter_while_executing})"
+    )
+    assert read_counter(as_cli) == expected_counter, (
+        "productionCycleCount changed after stopping; the ignored reset fired late"
+    )
+
+
+def test_16_full_production_cycle_with_100_bottles(as_cli: AsCli):
     write_main(as_cli, "hmi.startMachine", True)
     wait_for_all_modules_in_state(as_cli, STATE_EXECUTE)
 
@@ -162,7 +217,7 @@ def test_14_full_production_cycle_with_100_bottles(as_cli: AsCli):
     wait_for_all_modules_in_state(as_cli, STATE_STOPPED)
 
 
-def test_15_100_bottle_batch_survives_conveyor_axis_fault_and_recovery(as_cli: AsCli):
+def test_17_100_bottle_batch_survives_conveyor_axis_fault_and_recovery(as_cli: AsCli):
     counter_before = read_counter(as_cli)
     expected_counter = counter_before + 100
 
@@ -204,7 +259,7 @@ def test_15_100_bottle_batch_survives_conveyor_axis_fault_and_recovery(as_cli: A
     wait_for_all_modules_in_state(as_cli, STATE_STOPPED)
 
 
-def test_16_runtime_logbook_has_no_errors_after_all_tests(as_cli: AsCli):
+def test_18_runtime_logbook_has_no_errors_after_all_tests(as_cli: AsCli):
     assert_no_runtime_errors(as_cli, "Runtime logbook contains error entries after all tests")
 
 
