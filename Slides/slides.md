@@ -1972,8 +1972,8 @@ class: factory-slide dark-slide
   <mdi-arrow-right />
   <div class="factory-station is-gate" v-click>
     <span>04 · AUTOMATED CHECK</span>
-    <b>Build + ARsim E2E</b>
-    <small>Same runner, same tests, independent verdict on the PR</small>
+    <b>Build + new ARsim tests</b>
+    <small>Same runner, independent verdict; full suite stays in CI/CD</small>
     <em>DETERMINISTIC</em>
   </div>
   <mdi-arrow-right />

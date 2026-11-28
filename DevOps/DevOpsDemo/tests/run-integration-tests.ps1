@@ -24,15 +24,23 @@
 .PARAMETER KeepAlive
     Leave ARsim and the daemon running after the run (for debugging).
 
+.PARAMETER Only
+    Run only the test steps whose names match one of these patterns (-like wildcards).
+    Setup and guard steps (build, ARsim boot, connect, logbook checks) always run. A pattern
+    that matches no step is reported as a failure, so a typo can't produce a false green.
+    Pass an empty array to run the setup and guard steps only (a smoke test).
+
 .EXAMPLE
     .\tests\run-integration-tests.ps1
     .\tests\run-integration-tests.ps1 -SkipSimBuild
+    .\tests\run-integration-tests.ps1 -Only 'Reset counter*'
 #>
 [CmdletBinding()]
 param(
     [switch]$SkipBuild,
     [switch]$SkipSimBuild,
-    [switch]$KeepAlive
+    [switch]$KeepAlive,
+    [string[]]$Only
 )
 
 # ------------------------- SETUP -------------------------
@@ -49,6 +57,10 @@ $moduleTasks = @('Main', 'EM_Conveyo', 'EM_Filler', 'EM_Capper')
 # ----------------------------------------------------------
 
 $script:results = New-Object System.Collections.Generic.List[object]
+$script:filterSteps = $PSBoundParameters.ContainsKey('Only')
+$script:onlyPatterns = @($Only | Where-Object { $_ })
+$script:matchedPatterns = @{}
+$script:skipped = 0
 
 function Invoke-Cli {
     param(
@@ -80,7 +92,17 @@ function Invoke-CliStreamed {
 }
 
 function Test-Step {
-    param([string]$Name, [scriptblock]$Body)
+    param([string]$Name, [scriptblock]$Body, [switch]$Setup)
+    # -Setup marks build/boot/guard steps that every run needs, even when -Only filters the rest.
+    if ($script:filterSteps) {
+        $hits = @($script:onlyPatterns | Where-Object { $Name -eq $_ -or $Name -like $_ })
+        foreach ($h in $hits) { $script:matchedPatterns[$h] = $true }
+        if ($hits.Count -eq 0 -and -not $Setup) {
+            $script:skipped++
+            Write-Host ('  SKIP  ' + $Name) -ForegroundColor DarkGray
+            return
+        }
+    }
     try {
         $r = & $Body
         if ($r -is [bool] -and -not $r) { throw 'assertion failed' }
@@ -429,20 +451,20 @@ Write-Host '(the first step starts the daemon; Automation Studio init can take u
 
 try {
   
-    Test-Step 'Start PVI Manager' {
+    Test-Step 'Start PVI Manager' -Setup {
         $restartPvi = Invoke-Cli -CliArgs @('pvimanager', 'restart') -TimeoutMs 30000
         if ($restartPvi.Exit -ne 0) { throw "exit $($restartPvi.Exit): $($restartPvi.Out)" }
     }    
 
     # Show project status and active config. Will also start daemon.
-    Test-Step 'project status' {
+    Test-Step 'project status' -Setup {
         $e = Invoke-CliStreamed -CliArgs @('project', 'status') -TimeoutMs 300000
         if ($e -ne 0) { throw "exit $e" }
     }
 
     # --- Build + start ARsim ---
     if (-not $SkipSimBuild) {
-        Test-Step 'build sim (build + start ARsim)' {
+        Test-Step 'build sim (build + start ARsim)' -Setup {
             # Enable sim before trying to build it (or the build will fail)
             Invoke-Cli -CliArgs @('sim', 'enable', '--no-clean', '--no-start') -TimeoutMs 30000 | Out-Null
             # Build simulator and start ARsim.
@@ -451,7 +473,7 @@ try {
         }
     }
 
-    Test-Step 'ARsim reaches the service interface' {
+    Test-Step 'ARsim reaches the service interface' -Setup {
         if (-not (Wait-ArSimRunning -TimeoutSec 45)) { throw 'ARsim service interface did not respond in time' }
         # Set simulator to max speed
         $w = Invoke-Cli -CliArgs @('sim', 'timefactor', '+3') -TimeoutMs 30000
@@ -459,7 +481,7 @@ try {
     }
 
     # --- Online path (PVI over ARsim) ---
-    Test-Step 'plc connect' {
+    Test-Step 'plc connect' -Setup {
         # PVI Manager may be cold-starting; its first connect can exceed the CLI's
         # internal 10s timeout, so retry a few times.
         $last = $null
@@ -471,7 +493,7 @@ try {
         throw "exit $($last.Exit): $($last.Out)"
     }
 
-    Test-Step 'runtime logbook has no errors' {
+    Test-Step 'runtime logbook has no errors' -Setup {
       
         $r = Invoke-Cli -CliArgs @('logbook', 'read', '--count', '10', '--level', 'error')
         if ($r.Exit -ne 0) { throw "logbook read failed with $($r.Exit): $($r.Out)" }
@@ -481,7 +503,7 @@ try {
         }
     }
 
-    Test-Step 'PackML state machine ready' {
+    Test-Step 'PackML state machine ready' -Setup {
         Wait-ForAllModulesInState -ExpectedState $stoppedState | Out-Null       
     }
 
@@ -713,7 +735,7 @@ try {
         Wait-ForAllModulesInState -ExpectedState $stoppedState | Out-Null
     }
 
-    Test-Step 'runtime logbook has no errors after all tests' {
+    Test-Step 'runtime logbook has no errors after all tests' -Setup {
         $r = Invoke-Cli -CliArgs @('logbook', 'read', '--count', '10', '--level', 'error')
         if ($r.Exit -ne 0) { throw "logbook read failed with $($r.Exit): $($r.Out)" }
         $entries = @(Find-LogEntries -Value $r.Json)
@@ -735,8 +757,16 @@ finally {
 }
 
 # --- Summary -----------------------------------------------------------------
+foreach ($pattern in $script:onlyPatterns) {
+    if (-not $script:matchedPatterns.ContainsKey($pattern)) {
+        $script:results.Add([pscustomobject]@{ Name = "-Only '$pattern'"; Ok = $false; Detail = 'matched no test step' })
+        Write-Host ("  FAIL  -Only '$pattern' matched no test step") -ForegroundColor Red
+    }
+}
 $passed = @($script:results | Where-Object Ok).Count
 $failed = @($script:results | Where-Object { -not $_.Ok }).Count
 Write-Host '-------------------------------------------'
-Write-Host ("{0} passed, {1} failed, {2} total" -f $passed, $failed, $script:results.Count)
+$summary = "{0} passed, {1} failed, {2} total" -f $passed, $failed, $script:results.Count
+if ($script:filterSteps) { $summary += " ($($script:skipped) skipped by -Only)" }
+Write-Host $summary
 if ($failed -gt 0) { exit 1 } else { exit 0 }
