@@ -227,12 +227,15 @@ the PR instead of asking.
 - **Branch.** Work on the `copilot/*` branch the agent creates; it replaces the `feature/<issue>-<slug>`
   convention for factory runs.
 - **Test first.** Before changing PLC code, add the ticket's acceptance criteria as a failing
-  `Test-Step` in `DevOps/DevOpsDemo/tests/run-integration-tests.ps1` (the suite the Automated check
-  runs), and mirror each case in `tests/test_machine_sim.py` so both suites stay in sync.
-- **Loop.** From `DevOps/DevOpsDemo/`, run `.\tests\run-integration-tests.ps1`; it builds, starts
-  ARsim and runs every step. Use `.\as.exe build` for quick compile checks between runs. Do **at
-  most 3** full integration runs. When the suite is green, or after the third red run, stop changing
-  code and open the PR.
+  `Test-Step` in `DevOps/DevOpsDemo/tests/run-integration-tests.ps1`, and mirror each case in
+  `tests/test_machine_sim.py` so both suites stay in sync. Always add **new** `Test-Step` blocks with
+  unique names: the Automated check runs only the Test-Steps a PR adds.
+- **Loop.** From `DevOps/DevOpsDemo/`, run
+  `.\tests\run-integration-tests.ps1 -Only '<new step name>', '<other new step name>'`; it builds,
+  starts ARsim, runs the setup and logbook guard steps and only your new steps. The full suite runs
+  in the CI/CD pipeline, not in the factory. Use `.\as.exe build` for quick compile checks between
+  runs. Do **at most 3** integration runs. When the run is green, or after the third red run, stop
+  changing code and open the PR.
 - **Pull request.** Always end with a draft PR into `main` whose body contains `Closes #<issue>`
   and this Evidence block, filled from the last run:
 
@@ -241,7 +244,7 @@ the PR instead of asking.
   - Result: GREEN | RED
   - Integration runs used: <n>/3
   - Build: <as build result line>
-  - Tests: <"X passed, Y failed, Z total" line>
+  - Tests: <"X passed, Y failed, Z total (N skipped by -Only)" line>
   - Failing steps: <names, or none>
   - Assumptions and missing skills: <list, or none>
   ```

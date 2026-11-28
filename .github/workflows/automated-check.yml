@@ -1,6 +1,7 @@
 # Automated check of the software factory: a deterministic gate that builds the
-# Automation Studio project and runs the ARsim end-to-end suite on every pull request,
-# independently of whatever the Implementer task reported.
+# Automation Studio project in ARsim and runs the Test-Steps the pull request adds,
+# independently of whatever the Implementer task reported. The full end-to-end suite
+# is left to the CI/CD pipeline (build-test-release.yml) to keep the factory fast.
 name: Automated Check
 
 on:
@@ -34,7 +35,31 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
-      - name: Build and run ARsim end-to-end tests
+      # A PR with no new Test-Step still gets the setup and guard steps (build, ARsim boot,
+      # logbook clean) as a smoke test. A manual run executes the full suite.
+      - name: Build and run the PR's new ARsim tests
         shell: pwsh
-        run: .\tests\run-integration-tests.ps1
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if (-not $env:BASE_SHA) {
+            Write-Host 'Manual run: full end-to-end suite.'
+            .\tests\run-integration-tests.ps1
+            exit $LASTEXITCODE
+          }
+
+          $added = git diff "$env:BASE_SHA...HEAD" -- tests/run-integration-tests.ps1 |
+            Select-String -Pattern "^\+\s*Test-Step\s+(['`"])(.+?)\1" |
+            ForEach-Object { $_.Matches[0].Groups[2].Value }
+          $only = @($added | Sort-Object -Unique | ForEach-Object { [WildcardPattern]::Escape($_) })
+
+          if ($only.Count -eq 0) {
+            Write-Host '::notice::This PR adds no Test-Step; running build, ARsim boot and logbook guards only.'
+          } else {
+            Write-Host "New Test-Steps in this PR: $($added -join ' | ')"
+          }
+          .\tests\run-integration-tests.ps1 -Only $only
+          exit $LASTEXITCODE
