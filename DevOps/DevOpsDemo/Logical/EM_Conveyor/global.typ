@@ -6,6 +6,7 @@ TYPE
 	END_STRUCT;
 	gConveyorInterface_cmd_typ : 	STRUCT 
 		startStation : BOOL;
+		resetCounter : BOOL;
 	END_STRUCT;
 	gConveyorInterface_status_typ : 	STRUCT 
 		stationDone : BOOL;

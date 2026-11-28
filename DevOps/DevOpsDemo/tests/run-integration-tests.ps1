@@ -620,6 +620,101 @@ try {
         Wait-ForAllModulesInState -ExpectedState $stoppedState | Out-Null
     }
 
+    Test-Step 'Reset counter while stopped' {
+        $w = Invoke-Cli -CliArgs @('var', 'write', 'hmi.startMachine', '--value', 'true', '--task', 'Main')
+        if ($w.Exit -ne 0) { throw "Start command failed with $($w.Exit): $($w.Out)" }
+        Wait-ForAllModulesInState -ExpectedState $executeState | Out-Null
+
+        $r = Invoke-Cli -CliArgs @('var', 'read', 'productionCycleCount', '--task', 'EM_Conveyo')
+        if ($r.Exit -ne 0) { throw "var read productionCycleCount failed with $($r.Exit): $($r.Out)" }
+        $counterBefore = [uint16]$r.Json.data.value
+
+        $w = Invoke-Cli -CliArgs @('var', 'write', 'hw.di_bottleReady', '--value', 'true', '--task', 'EM_Conveyo')
+        if ($w.Exit -ne 0) { throw "var write hw.di_bottleReady failed with $($w.Exit): $($w.Out)" }
+        Start-Sleep -Milliseconds 100
+        $w = Invoke-Cli -CliArgs @('var', 'write', 'hw.di_bottleReady', '--value', 'false', '--task', 'EM_Conveyo')
+        if ($w.Exit -ne 0) { throw "var write hw.di_bottleReady failed with $($w.Exit): $($w.Out)" }
+
+        $expectedCounter = [uint16]($counterBefore + 1)
+        Wait-Until -Description "productionCycleCount to reach $expectedCounter" -TimeoutSeconds $stateTimeoutSeconds -IntervalMilliseconds 250 -Predicate {
+            $r = Invoke-Cli -CliArgs @('var', 'read', 'productionCycleCount', '--task', 'EM_Conveyo')
+            if ($r.Exit -ne 0) { throw "var read productionCycleCount failed with $($r.Exit): $($r.Out)" }
+            return [uint16]$r.Json.data.value -ge $expectedCounter
+        } | Out-Null
+
+        $w = Invoke-Cli -CliArgs @('var', 'write', 'hmi.stopMachine', '--value', 'true', '--task', 'Main')
+        if ($w.Exit -ne 0) { throw "Stop command failed with $($w.Exit): $($w.Out)" }
+        Wait-ForAllModulesInState -ExpectedState $stoppedState | Out-Null
+
+        $w = Invoke-Cli -CliArgs @('var', 'write', 'hmi.resetCounter', '--value', 'true', '--task', 'Main')
+        if ($w.Exit -ne 0) { throw "Reset counter command failed with $($w.Exit): $($w.Out)" }
+        Wait-Until -Description 'hmi.resetCounter to be consumed while stopped' -TimeoutSeconds $stateTimeoutSeconds -IntervalMilliseconds 50 -Predicate {
+            $r = Invoke-Cli -CliArgs @('var', 'read', 'hmi.resetCounter', '--task', 'Main')
+            if ($r.Exit -ne 0) { throw "var read hmi.resetCounter failed with $($r.Exit): $($r.Out)" }
+            $actual = Get-CliValue -Payload $r.Json -Fallback $r.Out
+            if ($actual -is [bool]) { return -not $actual }
+            return "$actual".Trim('"').ToLowerInvariant() -in @('0', 'false')
+        } | Out-Null
+
+        $r = Invoke-Cli -CliArgs @('var', 'read', 'productionCycleCount', '--task', 'EM_Conveyo')
+        if ($r.Exit -ne 0) { throw "var read productionCycleCount failed with $($r.Exit): $($r.Out)" }
+        if ([uint16]$r.Json.data.value -ne 0) {
+            throw "productionCycleCount was not reset while stopped (got $($r.Json.data.value))"
+        }
+    }
+
+    Test-Step 'Ignore reset while executing' {
+        $w = Invoke-Cli -CliArgs @('var', 'write', 'hmi.startMachine', '--value', 'true', '--task', 'Main')
+        if ($w.Exit -ne 0) { throw "Start command failed with $($w.Exit): $($w.Out)" }
+        Wait-ForAllModulesInState -ExpectedState $executeState | Out-Null
+
+        $r = Invoke-Cli -CliArgs @('var', 'read', 'productionCycleCount', '--task', 'EM_Conveyo')
+        if ($r.Exit -ne 0) { throw "var read productionCycleCount failed with $($r.Exit): $($r.Out)" }
+        $counterBefore = [uint16]$r.Json.data.value
+
+        $w = Invoke-Cli -CliArgs @('var', 'write', 'hw.di_bottleReady', '--value', 'true', '--task', 'EM_Conveyo')
+        if ($w.Exit -ne 0) { throw "var write hw.di_bottleReady failed with $($w.Exit): $($w.Out)" }
+        Start-Sleep -Milliseconds 100
+        $w = Invoke-Cli -CliArgs @('var', 'write', 'hw.di_bottleReady', '--value', 'false', '--task', 'EM_Conveyo')
+        if ($w.Exit -ne 0) { throw "var write hw.di_bottleReady failed with $($w.Exit): $($w.Out)" }
+
+        $expectedCounter = [uint16]($counterBefore + 1)
+        Wait-Until -Description "productionCycleCount to reach $expectedCounter" -TimeoutSeconds $stateTimeoutSeconds -IntervalMilliseconds 250 -Predicate {
+            $r = Invoke-Cli -CliArgs @('var', 'read', 'productionCycleCount', '--task', 'EM_Conveyo')
+            if ($r.Exit -ne 0) { throw "var read productionCycleCount failed with $($r.Exit): $($r.Out)" }
+            return [uint16]$r.Json.data.value -ge $expectedCounter
+        } | Out-Null
+
+        $w = Invoke-Cli -CliArgs @('var', 'write', 'hmi.resetCounter', '--value', 'true', '--task', 'Main')
+        if ($w.Exit -ne 0) { throw "Reset counter command failed with $($w.Exit): $($w.Out)" }
+        try {
+            Wait-Until -Description 'hmi.resetCounter to be consumed while executing' -TimeoutSeconds $stateTimeoutSeconds -IntervalMilliseconds 50 -Predicate {
+                $r = Invoke-Cli -CliArgs @('var', 'read', 'hmi.resetCounter', '--task', 'Main')
+                if ($r.Exit -ne 0) { throw "var read hmi.resetCounter failed with $($r.Exit): $($r.Out)" }
+                $actual = Get-CliValue -Payload $r.Json -Fallback $r.Out
+                if ($actual -is [bool]) { return -not $actual }
+                return "$actual".Trim('"').ToLowerInvariant() -in @('0', 'false')
+            } | Out-Null
+        }
+        finally {
+            $r = Invoke-Cli -CliArgs @('var', 'read', 'productionCycleCount', '--task', 'EM_Conveyo')
+            if ($r.Exit -ne 0) { throw "var read productionCycleCount failed with $($r.Exit): $($r.Out)" }
+            $counterWhileExecuting = [uint16]$r.Json.data.value
+            $w = Invoke-Cli -CliArgs @('var', 'write', 'hmi.stopMachine', '--value', 'true', '--task', 'Main')
+            if ($w.Exit -ne 0) { throw "Stop command failed with $($w.Exit): $($w.Out)" }
+            Wait-ForAllModulesInState -ExpectedState $stoppedState | Out-Null
+        }
+
+        if ($counterWhileExecuting -ne $expectedCounter) {
+            throw "productionCycleCount changed while reset was ignored (expected $expectedCounter, got $counterWhileExecuting)"
+        }
+        $r = Invoke-Cli -CliArgs @('var', 'read', 'productionCycleCount', '--task', 'EM_Conveyo')
+        if ($r.Exit -ne 0) { throw "var read productionCycleCount failed with $($r.Exit): $($r.Out)" }
+        if ([uint16]$r.Json.data.value -ne $expectedCounter) {
+            throw "productionCycleCount changed after stopping; the ignored reset fired late"
+        }
+    }
+
     Test-Step 'Full production cycle with 100 bottles' {
         $w = Invoke-Cli -CliArgs @('var', 'write', 'hmi.startMachine', '--value', 'true', '--task', 'Main')
         if ($w.Exit -ne 0) { throw "Start command failed with $($w.Exit): $($w.Out)" }
