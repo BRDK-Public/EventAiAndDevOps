@@ -1,0 +1,87 @@
+# Software factory trigger: a human applies `ready-for-agent` to an issue, and this
+# workflow hands the Ready ticket to the Implementer task (Copilot cloud agent).
+# Runs on a GitHub-hosted runner: it never checks out code, so BUILDSERVER stays free
+# for the Implementer run itself.
+name: Assign Implementer
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+concurrency:
+  group: assign-implementer-${{ github.event.issue.number }}
+
+jobs:
+  assign:
+    if: >-
+      github.event.label.name == 'ready-for-agent' &&
+      github.event.issue.state == 'open' &&
+      github.event.issue.pull_request == null
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+      ACTOR: ${{ github.event.sender.login }}
+
+    steps:
+      # The repo is public and triage-role users can apply labels, so the label alone
+      # is not enough to start an agent on the self-hosted runner.
+      - name: Require write access from whoever applied the label
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
+        run: |
+          permission=$(gh api "repos/$REPO/collaborators/$ACTOR/permission" --jq .permission)
+          case "$permission" in
+            admin|maintain|write) echo "$ACTOR has $permission access." ;;
+            *) echo "::error::$ACTOR has '$permission' access; only collaborators with write access can start the software factory."; exit 1 ;;
+          esac
+
+      # Copilot being assigned is the lock: re-applying the label never starts a second run.
+      - name: Skip if the Implementer already owns this ticket
+        id: lock
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
+        run: |
+          assignees=$(gh api "repos/$REPO/issues/$ISSUE" --jq '[.assignees[].login | ascii_downcase] | join(",")')
+          echo "Current assignees: ${assignees:-<none>}"
+          if [[ ",$assignees," == *",copilot,"* || "$assignees" == *"copilot-swe-agent"* ]]; then
+            echo "::notice::Copilot is already assigned to #$ISSUE; not starting another Implementer run."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Assign the Ready ticket to Copilot cloud agent
+        if: steps.lock.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
+        run: |
+          jq -n --arg repo "$REPO" '{
+            assignees: ["copilot-swe-agent[bot]"],
+            agent_assignment: {
+              target_repo: $repo,
+              base_branch: "main",
+              custom_instructions: "You are the Implementer task of the software factory in this repository. Follow the \"Software factory\" section of AGENTS.md exactly: failing test first, at most 3 full ARsim runs, and always finish with a draft pull request that carries the Evidence block."
+            }
+          }' > assignment.json
+
+          # The assignees endpoint silently drops assignees it cannot add, so verify the result.
+          assigned=$(gh api --method POST "repos/$REPO/issues/$ISSUE/assignees" --input assignment.json \
+            --jq '[.assignees[].login | ascii_downcase] | join(",")')
+          echo "Assignees after request: ${assigned:-<none>}"
+          if [[ "$assigned" != *copilot* ]]; then
+            echo "::error::Copilot was not assigned. Check that Copilot cloud agent is enabled for the repo and that COPILOT_ASSIGN_TOKEN is valid and approved."
+            exit 1
+          fi
+
+      - name: Announce the run on the ticket
+        if: steps.lock.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue comment "$ISSUE" --repo "$REPO" --body "🏭 **Software factory:** @$ACTOR marked this a Ready ticket, so the **Implementer task** has started.
+
+          Copilot cloud agent is now working on the self-hosted runner \`BUILDSERVER\`: failing test first, then build and ARsim until green (max 3 runs). It will open a draft pull request with Evidence and link it here. ([trigger run]($RUN_URL))"

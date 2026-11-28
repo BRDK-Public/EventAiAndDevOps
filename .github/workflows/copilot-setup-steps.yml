@@ -1,0 +1,67 @@
+# Environment for the Implementer task of the software factory. Copilot cloud agent
+# runs these steps on BUILDSERVER before it starts working on a Ready ticket.
+# Only steps, permissions, runs-on, services, snapshot and timeout-minutes are honoured,
+# and the job must be called `copilot-setup-steps`.
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+  copilot-setup-steps:
+    runs-on: [self-hosted, brdk-public]
+    timeout-minutes: 59
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      # The as-skills plugin (structured-text, as-physical-config, ...) comes from a private
+      # repo, so it is kept on the runner and copied in here instead of being committed to
+      # this public repo. .git/info/exclude keeps the copies out of every commit.
+      - name: Provide private as-skills to the agent
+        shell: pwsh
+        run: |
+          $source = 'C:\AgentSkills'
+          $target = Join-Path $env:GITHUB_WORKSPACE '.agents\skills'
+          $exclude = Join-Path $env:GITHUB_WORKSPACE '.git\info\exclude'
+
+          if (-not (Test-Path $source)) {
+            Write-Host "::warning::$source not found on $env:COMPUTERNAME; the agent runs without the as-skills plugin."
+            exit 0
+          }
+
+          $copied = @()
+          $skillDirs = Get-ChildItem $source -Recurse -Depth 2 -Filter SKILL.md -File | ForEach-Object { $_.Directory }
+          foreach ($dir in $skillDirs) {
+            $dest = Join-Path $target $dir.Name
+            if (Test-Path $dest) {
+              Write-Host "Keeping the repository's own skill '$($dir.Name)'."
+              continue
+            }
+            Copy-Item -Path $dir.FullName -Destination $dest -Recurse
+            Add-Content -Path $exclude -Value "/.agents/skills/$($dir.Name)/"
+            $copied += $dir.Name
+          }
+
+          if ($copied.Count -eq 0) {
+            Write-Host "::warning::No skills found below $source."
+          } else {
+            Write-Host "Provided $($copied.Count) as-skills: $($copied -join ', ')"
+          }
+
+      - name: Report the toolchain on the runner
+        shell: pwsh
+        working-directory: DevOps/DevOpsDemo
+        run: |
+          Write-Host "Runner: $env:COMPUTERNAME as $(whoami)"
+          Write-Host "PowerShell: $($PSVersionTable.PSVersion)"
+          git --version
+          if (Test-Path .\as.exe) { Write-Host 'as.exe: found in DevOps/DevOpsDemo' } else { Write-Host '::warning::as.exe not found in DevOps/DevOpsDemo' }
+          $python = Get-Command python -ErrorAction SilentlyContinue
+          if ($python) { python --version } else { Write-Host 'python: not on PATH (the pytest mirror cannot run here; use tests/run-integration-tests.ps1)' }
