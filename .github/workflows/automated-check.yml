@@ -51,10 +51,13 @@ jobs:
             exit $LASTEXITCODE
           }
 
-          $added = git diff "$env:BASE_SHA...HEAD" -- tests/run-integration-tests.ps1 |
-            Select-String -Pattern "^\+\s*Test-Step\s+(['`"])(.+?)\1" |
-            ForEach-Object { $_.Matches[0].Groups[2].Value }
-          $only = @($added | Sort-Object -Unique | ForEach-Object { [WildcardPattern]::Escape($_) })
+          # New = step names in this PR's suite that the base branch's suite does not have,
+          # so edits to existing Test-Step lines do not count as new tests.
+          $suite = 'tests/run-integration-tests.ps1'
+          $names = { param($text) [regex]::Matches(($text -join "`n"), "(?m)^\s*Test-Step\s+(['`"])(.+?)\1") | ForEach-Object { $_.Groups[2].Value } }
+          $baseNames = @(& $names (git show "${env:BASE_SHA}:./$suite"))
+          $added = @(& $names (Get-Content $suite) | Where-Object { $baseNames -notcontains $_ } | Sort-Object -Unique)
+          $only = @($added | ForEach-Object { [WildcardPattern]::Escape($_) })
 
           if ($only.Count -eq 0) {
             Write-Host '::notice::This PR adds no Test-Step; running build, ARsim boot and logbook guards only.'

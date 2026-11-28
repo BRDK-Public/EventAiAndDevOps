@@ -94,14 +94,14 @@ function Invoke-CliStreamed {
 function Test-Step {
     param([string]$Name, [scriptblock]$Body, [switch]$Setup)
     # -Setup marks build/boot/guard steps that every run needs, even when -Only filters the rest.
-    if ($script:filterSteps -and -not $Setup) {
+    if ($script:filterSteps) {
         $hits = @($script:onlyPatterns | Where-Object { $Name -eq $_ -or $Name -like $_ })
-        if ($hits.Count -eq 0) {
+        foreach ($h in $hits) { $script:matchedPatterns[$h] = $true }
+        if ($hits.Count -eq 0 -and -not $Setup) {
             $script:skipped++
             Write-Host ('  SKIP  ' + $Name) -ForegroundColor DarkGray
             return
         }
-        foreach ($h in $hits) { $script:matchedPatterns[$h] = $true }
     }
     try {
         $r = & $Body
