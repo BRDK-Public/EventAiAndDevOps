@@ -63,7 +63,7 @@ jobs:
             agent_assignment: {
               target_repo: $repo,
               base_branch: "main",
-              custom_instructions: "You are the Implementer task of the software factory in this repository. Follow the \"Software factory\" section of AGENTS.md exactly: failing test first, at most 3 full ARsim runs, and always finish with a draft pull request that carries the Evidence block."
+              custom_instructions: "You are the Implementer task of the software factory in this repository. Follow the \"Software factory\" section of AGENTS.md exactly: new Test-Steps first for PLC behaviour, compile with as build only (at most 3 builds, never ARsim), and always finish with a draft pull request whose description carries the Evidence block."
             }
           }' > assignment.json
 
@@ -84,4 +84,4 @@ jobs:
         run: |
           gh issue comment "$ISSUE" --repo "$REPO" --body "🏭 **Software factory:** @$ACTOR marked this a Ready ticket, so the **Implementer task** has started.
 
-          Copilot cloud agent is now working on the self-hosted runner \`BUILDSERVER\`: failing test first, then build and ARsim until green (max 3 runs). It will open a draft pull request with Evidence and link it here. ([trigger run]($RUN_URL))"
+          Copilot cloud agent is now working on the self-hosted runner \`BUILDSERVER\`: it writes the change and compiles with \`as build\` (max 3 builds); the Automated check then runs the new ARsim tests on the PR. It will open a draft pull request with Evidence and link it here. ([trigger run]($RUN_URL))"
