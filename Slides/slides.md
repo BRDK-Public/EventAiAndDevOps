@@ -1965,8 +1965,8 @@ class: factory-slide dark-slide
   <div class="factory-station is-agent" v-click>
     <span>03 · IMPLEMENTER</span>
     <b>Copilot on BUILDSERVER</b>
-    <small>Failing test → <code>as build</code> → ARsim → fix</small>
-    <i class="factory-loop"><mdi-refresh /> max 3 runs</i>
+    <small>Test + code → <code>as build</code> → fix</small>
+    <i class="factory-loop"><mdi-refresh /> max 3 builds</i>
     <em>AGENT</em>
   </div>
   <mdi-arrow-right />
@@ -1988,7 +1988,7 @@ class: factory-slide dark-slide
 <div class="factory-brakes" v-click>
   <span>THREE BRAKES</span>
   <div><mdi-shield-check-outline /><b>Automated check</b></div>
-  <div><mdi-counter /><b>3-run cap</b></div>
+  <div><mdi-counter /><b>3-build cap</b></div>
   <div><mdi-account-check-outline /><b>Human review</b></div>
 </div>
 
@@ -2005,9 +2005,9 @@ Vores er så simpel som den kan blive: én task. Implementer-tasken.
 
 [CLICK] Når et menneske sætter labelen ready-for-agent på et issue, starter en GitHub Action. Den tjekker at personen har skriveadgang - repoet er offentligt, så alle kan oprette issues - og assigner så issuet til Copilot.
 
-[CLICK] Copilot kører på vores egen self-hosted build-server, BUILDSERVER, hvor Automation Studio og ARsim er installeret. Den skriver først en fejlende test, bygger med as CLI, kører simulationen og itererer. Maks tre fulde kørsler - så stopper den og viser hvad den har.
+[CLICK] Copilot kører på vores egen self-hosted build-server, BUILDSERVER, hvor Automation Studio og ARsim er installeret. Den skriver testen og koden og bygger med as CLI, indtil koden kompilerer. Maks tre builds - så stopper den og viser hvad den har. Simulationen overlader den til næste station.
 
-[CLICK] Den deterministiske gate: samme build og samme ARsim-tests kører igen på pull requesten. Agenten bliver ikke sin egen dommer.
+[CLICK] Den deterministiske gate: build plus de nye ARsim-tests kører på pull requesten. Agenten bliver ikke sin egen dommer. Hele testsuiten kører i CI/CD.
 
 [CLICK] Til sidst et menneske: læs evidensen, skriv @copilot hvis der skal rettes, og merge.
 
