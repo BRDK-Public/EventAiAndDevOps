@@ -231,7 +231,10 @@ the PR instead of asking.
   `tests/test_machine_sim.py`) before changing PLC code. Always add **new** `Test-Step` blocks with
   unique names: the Automated check runs only the Test-Steps a PR adds. HMI-only tickets need no
   new Test-Step.
-- **Loop: build only.** From `DevOps/DevOpsDemo/`, run `.\as.exe build` to compile. Do **not** start
+- **Loop: build only.** From `DevOps/DevOpsDemo/`, compile with exactly this command:
+  `Remove-Item Env:NoDefaultCurrentDirectoryInExePath -ErrorAction SilentlyContinue; .\as.exe build`.
+  Your shell sets that variable, which breaks the mappView widget build ("operable program or batch
+  file" and a missing `buildReport.json`). Do **not** start
   ARsim and do **not** run `run-integration-tests.ps1`: the Automated check runs your new Test-Steps
   on the PR, and the full suite runs in the CI/CD pipeline. Do **at most 3** builds. When the build
   has 0 errors, or after the third failed build, stop changing code and open the PR.
