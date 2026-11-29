@@ -226,26 +226,24 @@ the PR instead of asking.
   and list the missing skill under Evidence. Never commit the copied skill folders.
 - **Branch.** Work on the `copilot/*` branch the agent creates; it replaces the `feature/<issue>-<slug>`
   convention for factory runs.
-- **Test first.** Before changing PLC code, add the ticket's acceptance criteria as a failing
-  `Test-Step` in `DevOps/DevOpsDemo/tests/run-integration-tests.ps1`, and mirror each case in
-  `tests/test_machine_sim.py` so both suites stay in sync. Always add **new** `Test-Step` blocks with
-  unique names: the Automated check runs only the Test-Steps a PR adds.
-- **Loop.** From `DevOps/DevOpsDemo/`, run
-  `.\tests\run-integration-tests.ps1 -Only '<new step name>', '<other new step name>'`; it builds,
-  starts ARsim, runs the setup and logbook guard steps and only your new steps. The full suite runs
-  in the CI/CD pipeline, not in the factory. Use `.\as.exe build` for quick compile checks between
-  runs. Do **at most 3** integration runs. When the run is green, or after the third red run, stop
-  changing code and open the PR.
+- **Test first.** When the ticket changes PLC behaviour, write its acceptance criteria as a new
+  `Test-Step` in `DevOps/DevOpsDemo/tests/run-integration-tests.ps1` (and mirror it in
+  `tests/test_machine_sim.py`) before changing PLC code. Always add **new** `Test-Step` blocks with
+  unique names: the Automated check runs only the Test-Steps a PR adds. HMI-only tickets need no
+  new Test-Step.
+- **Loop: build only.** From `DevOps/DevOpsDemo/`, run `.\as.exe build` to compile. Do **not** start
+  ARsim and do **not** run `run-integration-tests.ps1`: the Automated check runs your new Test-Steps
+  on the PR, and the full suite runs in the CI/CD pipeline. Do **at most 3** builds. When the build
+  has 0 errors, or after the third failed build, stop changing code and open the PR.
 - **Pull request.** Always end with a draft PR into `main` whose body contains `Closes #<issue>`
-  and this Evidence block, filled from the last run:
+  and this Evidence block, filled from the last build:
 
   ```markdown
   ## Evidence
-  - Result: GREEN | RED
-  - Integration runs used: <n>/3
-  - Build: <as build result line>
-  - Tests: <"X passed, Y failed, Z total (N skipped by -Only)" line>
-  - Failing steps: <names, or none>
+  - Result: BUILD OK | BUILD FAILED
+  - Builds used: <n>/3
+  - Build: <as build result line, e.g. "0 errors, 27 warnings">
+  - New Test-Steps: <names, or none (HMI-only)>; verified by the Automated check on this PR
   - Assumptions and missing skills: <list, or none>
   ```
 
