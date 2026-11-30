@@ -1817,6 +1817,302 @@ transition: Korte spørgsmål - derefter PAUSE 13.15-13.30.
 
 ---
 layout: default
+class: navigator-slide dark-slide
+---
+
+<div class="status-badge general">INTERACTIVE</div>
+<div class="kicker">AGENT WORKFLOWS · SKILL NAVIGATOR</div>
+
+# One map: <span class="accent">idea → merged PR</span>
+
+<SkillNavigator />
+
+<div class="slide-id">26B</div>
+
+<!--
+Det her er det samme flow som vi har set fra tre vinkler: Matt Pococks skills, main flow og de tre workflows. Nu samlet på ét kort. Til venstre: træet fra idé til merged PR. Til højre: hvad det valgte skridt giver mig. Hver node er en skill eller en menneskelig gate, og hver rombe er en beslutning med forskellige skills bag hver gren.
+
+Strategien hviler på tre søjler. Dem tager vi først.
+
+[click]
+<b>Shift left.</b> Aksen helt til venstre er cost of change: fra krav og design ned til FAT, SAT og idriftsættelse. Et spørgsmål i planlægningen koster et minut. Den samme misforståelse ved idriftsættelse koster et besøg hos kunden. Hvert flueben på aksen er et sted, hvor vi validerer: grill, prototype, acceptkriterier, ticket-review, rød test, review og evidens. Læg mærke til, at de fleste sidder før første linje kode. Før fandt vi fejlene ved commissioning – det røde kryds.
+
+[click]
+<b>Vertikale slices.</b> En horisontal plan laver al PLC-logikken først, så HMI'en, og møder hardwaren til FAT – intet kører før til sidst. En vertikal ticket er en tracer bullet gennem HMI, PLC, I/O og motion, hardware og test. Hardware er simuleret i ARsim først og rigtig til FAT. Hver ticket giver feedback fra dag ét og kan løses inden for én smart zone.
+
+[click]
+<b>Smart zone.</b> Måleren til højre er context window for det skridt, vi står på. Tidligt i en session er agenten skarp – efterhånden bliver den sjusket, glemmer instrukser og hallucinerer. Det starter typisk ved 125-150K tokens, længe før vinduet er fuldt. Derfor: planlæg i ét vindue, cirka halvt fyldt, og giv hver ticket et frisk vindue.
+
+[click]
+Lad os gå træet igennem med vores feature: <b>IDEA</b>. "Maskinen skal kunne recover efter en aksefejl og fortsætte batchen." Intention, ikke løsning.
+
+[click]
+<b>/grill-with-docs</b>. Agenten interviewer mig: Skal tælleren holdes eller nulstilles? Hvad med fyldte, ikke-cappede flasker? Hvem må kvittere? Svarene ender i GLOSSARY og en ADR. Her ligger også vores guardrails: safety stop er ikke det samme som fault stop.
+
+[click]
+Første beslutning: <b>Settled on paper?</b> Kan vi blive enige i ord? Ja her. Hvis ikke – f.eks. hvis vi skal se en state machine eller en HMI – så laver vi en throwaway /prototype i en separat session og /handoff'er svaret tilbage. (Klik NO for at vise det.)
+
+[click]
+<b>Multi-session?</b> Er det større end én session? Ja – det rører PLC, HMI og tests. Vælger man NO på et stort job, kører man videre i samme vindue – se måleren løbe ind i dumb zone. (Klik NO for at vise det.)
+
+[click]
+<b>/to-spec</b>. Planen lander i issue trackeren med acceptkriterier: tælleren holdes, og batchen på 100 flasker gøres færdig. Det er shift left: valideringen er skrevet ind før koden.
+
+[click]
+<b>/to-tickets</b>. Tre vertikale tickets: stop og vis fejlen, reject uncapped bottles, resume samme batch. Hver går gennem alle lag – også hardware.
+
+[click]
+<b>Review tickets</b> – første menneskelige gate. Overlevede intentionen opdelingen? Er de ukendte afklaret? Det er billigt at rette her.
+
+[click]
+<b>Drive it yourself?</b> Vil jeg styre hver ticket, kører jeg /implement med /clear imellem. Her stoler vi på ticketsene, så nej: lad agenten orkestrere.
+
+[click]
+<b>/implement-spec</b>. Ticketsene som task graph. En implementer-subagent pr. klar ticket i sit eget worktree, med vores tekniske skills: as cli, AS-Help MCP, ARsim. Alt lander på én integration branch.
+
+[click]
+<b>/tdd</b>. Rød test først: "resume fortsætter fra den holdte tæller". Den fejler – tælleren blev nulstillet. Så grøn. Build og tests er deterministiske gates. Fejler noget uventet, går vi via /diagnosing-bugs.
+
+[click]
+<b>/code-review</b>. To friske reviewere: følger det vores standarder – naming, arkitektur, safety – og gør det det, spec'en bad om? De ser kun koden, ikke historikken – smart zone igen.
+
+[click]
+<b>/pr</b>. Agenten markerer PR'en klar: før/efter-evidens og merge danger. Two-way door, blast radius: recovery-sekvensen.
+
+[click]
+<b>Check evidence</b>. Jeg læser PR'en: beviser testene intentionen, eller er de bare grønne? Vil jeg se det køre, kan jeg tage omvejen forbi maskinen eller simuleringen.
+
+[click]
+<b>Merge?</b> Kun et menneske kan merge. En one-way door – safety, opskrifter, retained data – får et ekstra kig. Findings sendes tilbage til BUILD.
+
+[click]
+<b>/retro</b>. Agenten læser sessionen: mekaniske fejl bliver til checks, vurderinger bliver til standarder. Loopet går tilbage til toppen – næste kørsel starter i et bedre miljø.
+
+Under det hele: /domain-modeling holder sproget skarpt, og /codebase-design holder modulerne dybe.
+
+Hvis der er spørgsmål: klik på en vilkårlig node eller beslutning. Vælger man en anden gren, følger fjernbetjeningen den nye vej. RESET sender os tilbage til standardvejen.
+
+Overgang: de samme tre søjler og det samme træ – nu i en enklere version på de næste tre slides.
+-->
+
+---
+layout: default
+class: navigator-slide problems-slide dark-slide
+clicks: 8
+---
+
+<div class="kicker">AGENT WORKFLOWS · THE PROBLEMS</div>
+
+# Eight problems <span class="accent">we hit with agents</span>
+
+<SkillProblemList />
+
+<div class="slide-id">26C</div>
+
+<!--
+Hvorfor overhovedet en proces? Fordi vi rammer de samme otte problemer igen og igen, når agenter skriver koden. Det er de samme otte, der står på cheat sheetet.
+
+[click]
+<b>P1 Review er stadig flaskehalsen.</b> Koden kommer hurtigere, men mennesker skal stadig forstå og godkende den – så leverancen bliver ikke hurtigere.
+
+[click]
+<b>P2 Kodebasen bliver rodet.</b> Agenter arbejder taktisk: hver ticket består, men ingen investerer i designet. Inkonsistente beslutninger hober sig op, og vi bruger lang tid på at få kontrollen tilbage.
+
+[click]
+<b>P3 Agenter bygger horisontalt.</b> Ét lag ad gangen – intet virker før til sidst, og test og vedligehold bliver sværere.
+
+[click]
+<b>P4 Forkert intention, grønne tests.</b> Tests skrevet i samme hug som koden deler dens misforståelse.
+
+[click]
+<b>P5 Store opgaver rammer dumb zone.</b> En overfyldt kontekst taber constraints og finder på ting.
+
+[click]
+<b>P6 Dårlige beslutninger bliver ikke udfordret.</b> Agenten går med på en svag idé, medmindre man beder den om at sige imod.
+
+[click]
+<b>P7 Agenten kender ikke vores workflow.</b> Støjende commits, løse branches og PR'er, der er svære at reviewe.
+
+[click]
+<b>P8 Agenten kender ikke vores platform.</b> Den kan ikke finde B&R-information eller bygge, teste og validere PLC-kode.
+
+Overgang: svaret er tre søjler – dem ser vi på nu.
+-->
+
+---
+layout: default
+class: navigator-slide problems-slide dark-slide
+clicks: 3
+---
+
+<div class="kicker">AGENT WORKFLOWS · THE PILLARS</div>
+
+# Why a process? <span class="accent">Three pillars</span>
+
+<SkillProblems />
+
+<div class="slide-id">26D</div>
+
+<!--
+De tre søjler, som hele workflowet hviler på – svaret på de otte problemer. Hvert skill, vi møder om lidt, hører til mindst én af dem. Idéerne er ikke nye – de er bare blevet vigtigere, fordi agenten skriver kode meget hurtigere end os.
+
+[click]
+<b>Shift left – validering er en del af planen.</b> Søjlerne er prisen for at rette én misforståelse. Under planlægningen koster det ét spørgsmål. Ved FAT og SAT bliver det dyrt, og ved idriftsættelse koster det et besøg hos kunden. Det røde kryds er der, hvor vi traditionelt har fundet fejlene: ved commissioning.
+
+Med agenter bliver det værre: de skriver hurtigt, så en forkert antagelse bliver til rigtig meget kode, før nogen opdager det. Derfor flytter vi valideringen til venstre – de turkise flueben:
+- /grill-with-docs og /prototype validerer intentionen.
+- /to-spec skriver acceptkriterierne ind, før der er kode.
+- /tdd starter med en rød test, og /code-review kommer før merge.
+
+[click]
+<b>Vertikale slices – skær gennem alle lag, også hardware.</b> Øverst den horisontale plan: først al PLC-logikken, så HMI'en, så I/O og motion – og hardwaren møder vi først til FAT. Intet kører før til sidst, og så er det dyrt at finde fejl.
+
+Nederst den vertikale: hver ticket er en tracer bullet gennem HMI, PLC, I/O og motion, hardware og test. Flaskemaskinen:
+- T-01 stop og vis fejlen: fejlbanner, Aborting → Aborted, akse-fejlbit, simuleret aksefejl, test "fejl stopper linjen".
+- T-02 reject uncapped flasker.
+- T-03 resume samme batch.
+
+Hardware er simuleret i ARsim fra dag ét og rigtig til FAT. Hver ticket kan bevises for sig og passer i én smart zone. Blocking edges mellem tickets bliver til en task graph, så subagenter kan køre parallelt. Skills: /to-tickets, /implement-spec, /tdd og /codebase-design.
+
+[click]
+<b>Smart zone – samme model, mere kontekst, dårligere resultater.</b> Tidligt i en session er agenten skarp. Efterhånden som konteksten vokser, bliver den sjusket, glemmer instrukser og hallucinerer mere – typisk fra 125-150K tokens, længe før vinduet er fuldt.
+
+Tallene nederst er vores eksempel:
+- Planlægningen – grill, spec og tickets – bruger cirka halvdelen af ét vindue.
+- Hver ticket får et frisk vindue på 30-36 %.
+- Reviewerne får et frisk vindue og ser kun diff'en, ikke historikken.
+- Gør man det hele i ét vindue, ender man på 91 % – i dumb zone, og det er netop review'et, der lider.
+
+Værktøjerne: /handoff, /clear, subagenter via /implement-spec og friske reviewere i /code-review.
+
+Næste slide: træet. For hvert skridt kan I se, hvilke søjler det hører til, og hvilke af de otte problemer det løser.
+-->
+
+---
+layout: default
+class: navigator-slide tree-slide dark-slide
+---
+
+<div class="status-badge general">INTERACTIVE</div>
+<div class="kicker">AGENT WORKFLOWS · DECISION TREE</div>
+
+# Decision tree: <span class="accent">idea → merged PR</span>
+
+<SkillTree />
+
+<div class="slide-id">26E</div>
+
+<!--
+Her er hele workflowet som ét beslutningstræ, læst fra venstre mod højre. Øverste bane er PLAN med mennesket i loopet. Nederste bane er BUILD, hvor agenten arbejder alene (AFK), og derefter EVALUATE, hvor mennesket er tilbage. Lilla bokse er skills, som agenten kører. Gule beslutninger ejer jeg, og deres udgange (YES →, NO ↓) viser grenene – sidegrenene hænger under. Grønne bokse er gates, som jeg tjekker.
+
+Den lille bjælke i bunden af hver boks og procenttallet viser, hvor fyldt agentens context window er. Bjælken nederst viser det aktuelle skridt mod 125K-grænsen. Læg mærke til savtakken: planen fylder op til ca. halvdelen, og hver ticket starter forfra.
+
+På skærmen står kun én linje pr. skridt – detaljerne fortæller jeg. Klikker man på en boks, åbner en popup med alt: hvad du får, problemet, princippet, guardrails og eksemplet – og nederst hvilke søjler skridtet hører til, og hvilke af de otte problemer (P1-P8) det løser. Linjen i bunden viser de samme P-numre for det aktuelle skridt. Escape eller klik udenfor lukker den. Eksemplet hele vejen: flaskemaskinen skal recover efter en aksefejl og fortsætte batchen.
+
+[click]
+<b>IDEA.</b> Beskriv behovet som intention og ønsket resultat – ikke løsningen. Prompt: "Maskinen skal kunne recover efter en aksefejl og fortsætte batchen, når fejlen er kvitteret." Det ved vi ikke endnu: hvilken state, hvilke flasker, hvem kvitterer, og hvad sker der med tælleren? Det løser: agenten bygger den løsning, du antog – ikke den, du har brug for. Princip: start fra intentionen (Pragmatic Programmer).
+
+[click]
+<b>/grill-with-docs.</b> Agenten interviewer mig gren for gren, indtil alle beslutninger er truffet og skrevet ned.
+- Hold eller nulstil tælleren efter en fejl? Hold – ADR-0003.
+- Fyldte, ikke-cappede flasker? Reject.
+- Hvem må kvittere? Operatøren.
+- GLOSSARY: fault stop ≠ safety stop ≠ operator stop.
+
+Giver: fælles forståelse plus GLOSSARY.md og ADR'er via /domain-modeling. Løser: vi byggede det forkerte – misalignment er den hyppigste fejl. Princip: ingen ved præcis, hvad de vil have. Guardrails: arkitektur (svære beslutninger som ADR), naming (termer i glossary) og safety (safety stop vs. fault stop afklaret fra start).
+
+[click]
+<b>Settled on paper?</b> Kan alle åbne spørgsmål besvares ved at snakke, eller skal jeg se noget køre?
+- JA: vi fortsætter planlægningen i samme vindue.
+- NEJ: /prototype i en separat session – throwaway-kode, der besvarer ét spørgsmål – og /handoff svaret tilbage.
+
+Eksempel: "Kan vi reject'e uncapped flasker uden at pause filleren?" En prototype i ARsim viser: nej, filleren skal pause → ADR-0004, og prototypen slettes. Guardrail: HMI – operatørskærme prøves, før de specificeres.
+
+[click]
+<b>Multi-session?</b> Passer arbejdet i én smart zone? Her nej – det rører PLC, HMI og tests, så vi går videre med /to-spec og /to-tickets. På et lille job, fx en alarmtekst, vælger man NO og kører /implement direkte i samme vindue uden ceremoni. Tager man den vej på et stort job, ser man måleren ryge over 125K, og review'et kører i dumb zone. (Åbn popup'en og vælg NO for at vise det.)
+
+[click]
+<b>/to-spec.</b> Den fælles forståelse bliver til en spec i issue trackeren. Issue #42:
+- Intention: recover fra en aksefejl uden at miste batchen.
+- Flow: stop, reject alle uncapped, resume.
+- Accept: tælleren holdes, og batchen på 100 gøres færdig.
+- Moduler: Main (PackML), EM_Filler, EM_Capper og EM_Conveyor.
+
+Løser: planen forsvinder i et chatvindue. Princip: acceptkriterier før kode – shift left. Guardrail: arkitektur – moduler og interfaces navngives fra start.
+
+[click]
+<b>/to-tickets.</b> Spec'en skæres i vertikale slices: hver ticket går gennem alle lag og kan bevises alene. Blocking edges danner en task graph. T-01: stop og vis fejlen. T-02: reject uncapped. T-03: resume samme batch, blokeret af T-01 og T-02. Løser: horisontale lag, hvor intet kører før til sidst. Princip: tracer bullets. Guardrails: slices følger modulgrænser, og hver slice har sin egen test. Planvinduet ender omkring 52 % – halvt fyldt.
+
+[click]
+<b>Review tickets</b> – første menneskelige gate. Før der findes kode: Er intentionen intakt? Er de ukendte afklaret? Er slices virkelig vertikale? Evidens: spec, tickets og afhængigheder. Afviser jeg, går vi tilbage til /grill-with-docs eller retter ticketsene. T-01 og T-02 er klar, T-03 er blokeret. Det er her, det er billigst at rette.
+
+[click]
+<b>Drive it yourself?</b> Vil jeg styre hver ticket selv, eller er de klare nok til, at en orchestrator kan køre dem med subagenter?
+- JA: /implement + /clear – én ticket pr. frisk session, og jeg reviewer imellem. Godt ved et nyt domæne, lav tillid, eller hvis jeg vil lære undervejs.
+- NEJ: /implement-spec – task graph, parallelle subagenter og én integration branch.
+
+Her stoler vi på ticketsene.
+
+[click]
+<b>/implement-spec.</b> Orchestratoren læser ticketsene som en task graph og starter en implementer-subagent pr. ublokeret ticket i sit eget worktree. Grønne tickets merges ind på én integration branch. Subagenterne bruger vores tekniske skills: AS-Help MCP til PLC-vejledning, as CLI til build og simulering i ARsim, web research til mønstre og en HMI-agent til feedback på mappView. T-01 og T-02 kører parallelt, T-03 venter. Løser: mig som flaskehals. Princip: én opgave pr. session.
+
+[click]
+<b>/tdd.</b> Hver slice bygges test-first ved de seams, vi aftalte i planen. Testen for T-03:
+- Given: tæller = 37, aksefejl ved flaske 38.
+- When: fejlen kvitteres, og operatøren trykker resume.
+- Then: batchen ender på 100, rejects = 1.
+- Rød: forventet 100, fik 63 – tælleren blev nulstillet.
+- Grøn: 3/3 tests i ARsim.
+
+Build og tests blokerer deterministisk. Fejler noget uventet, går vi via /diagnosing-bugs: reproducér, minimér og fix kun bag en fejlende test. Princip: feedback rate er din speed limit (Kent Beck). Guardrails: fejlende test først, og HMI testes med Playwright. Frisk implementer-vindue: ca. 34 %.
+
+[click]
+<b>/code-review.</b> To uafhængige reviewer-subagenter læser diff'en: følger den vores standarder, og gør den det, spec'en bad om?
+- Standards: naming og modulgrænser er ok, men der er en direkte skrivning til gProductionCount.
+- Spec: alle tre adfærd er ok.
+- Fix: ét finding → frisk implementer → tests igen.
+
+Løser: drift fra vores regler og fra intentionen. Princip: four-eyes. Guardrails: arkitektur, naming, TDD og safety – den flagger ændringer nær safety-kode. CI med lint og arkitekturchecks blokerer. Reviewerne ser kun koden, ikke historikken – smart zone igen.
+
+[click]
+<b>/pr.</b> Agenten markerer PR'en klar med ændringen, før/efter-evidens og merge danger. PR #43:
+- Ændring: fault → stop → reject uncapped → resume.
+- Før: AXIS_FAULT_RECOVERY fejler.
+- Efter: 3/3 tests og en ARsim-optagelse vedhæftet.
+- Dør: two-way, blast radius er recovery-sekvensen.
+
+Løser: at jeg ikke kan vurdere risikoen. Princip: one-way vs. two-way doors. Guardrail: en safety-relateret ændring er altid en one-way door.
+
+[click]
+<b>Check evidence.</b> Jeg læser PR'en: beviser evidensen intentionen og acceptkriterierne – eller er testene bare grønne?
+- Accept 1: tælleren holdes → testen resume_continues_from_held_count.
+- Accept 2: uncapped rejected → test.
+- Accept 3: batchen ender på 100 → ARsim-optagelse.
+- Hul: power cycle under fejlen er ikke testet endnu.
+
+Vil jeg se det køre, vælger jeg SHOW ME og inspicerer maskinen eller simuleringen. På testriggen opdager vi fx, at resume-knappen bør være disabled, indtil homing er færdig.
+
+[click]
+<b>Merge?</b> Kun et menneske kan merge. En two-way door med lille blast radius kan gå hurtigt. One-way doors – safety, opskrifter, retained data – får et ekstra kig. Branch protection kræver menneskelig godkendelse. FINDINGS sender det tilbage til BUILD med en frisk implementer. (Åbn popup'en og vælg FINDINGS for at vise loopet.)
+
+[click]
+<b>/retro.</b> Agenten læser sessionen og forbedrer miljøet: mekaniske fejl bliver til deterministiske checks, vurderinger bliver til kodestandarder, og langsomme søgninger bliver til navigationspointere.
+- Check: lint-regel mod direkte writes til gProductionCount.
+- Standard: fejlhåndtering skal bevare tællere.
+- Navigation: AGENTS.md peger på docs/adr/.
+- Information: ARsim-logs sendes til agenten.
+
+Princip: Kaizen. Loopet går tilbage til toppen – næste kørsel starter i et bedre miljø.
+
+Under det hele kører to skills: /domain-modeling holder GLOSSARY og ADR'er opdateret (batch, reject, fault stop, resume), og /codebase-design holder modulerne dybe – fx EM_Capper med Start, Stop og Recover og seams, hvor testene kobler på.
+
+Spørgsmål: klik på en vilkårlig boks for detaljerne. Vælger man en anden gren i popup'en, følger fjernbetjeningen den nye vej. RESET sender os tilbage.
+
+transition: Korte spørgsmål - derefter PAUSE 13.15-13.30.
+-->
+
+---
+layout: default
 class: questions-slide break-slide dark-slide
 ---
 
