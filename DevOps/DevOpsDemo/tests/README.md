@@ -21,6 +21,19 @@ always run:
 
 The software factory's Automated check uses this to run only the Test-Steps a pull request adds.
 
+## HMI check (software factory)
+
+`hmi-sim.ps1` starts ARsim with the HMI on `http://127.0.0.1:81` and stops it again, so the
+Implementer task can look at an HMI change with `playwright-cli` (see the Software Factory section
+of `AGENTS.md`). From `DevOps/DevOpsDemo/`:
+
+```powershell
+.\tests\hmi-sim.ps1 start   # build sim, start ARsim, wait for the HMI, print the evidence folder
+.\tests\hmi-sim.ps1 stop    # stop ARsim and revert the project edits 'as sim enable' made
+```
+
+## Playwright HMI tests
+
 These Playwright tests check the running DevOpsDemo HMI.
 
 ## Get started

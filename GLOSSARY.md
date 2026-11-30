@@ -45,3 +45,7 @@ _Avoid_: Quality check, gate, agent review
 **Evidence**:
 The build result, test output, and iteration history attached to a pull request so a human can judge it without re-running anything.
 _Avoid_: Proof, report
+
+**HMI check**:
+The **Implementer task** looking at its own HMI change in the running simulation and capturing screenshots, which become part of the **Evidence**. It informs the human reviewer; it is not an **Automated check**.
+_Avoid_: UI test, visual test
