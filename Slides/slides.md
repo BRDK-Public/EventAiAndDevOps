@@ -50,7 +50,7 @@ layout: cover
 
 <!--
 Introduktion af os selv.
-Vi har arbejdet med AI de seneste 2 år, hvor vi er nu.
+Vi har arbejdet med AI de seneste 2,5 år, hvor vi er nu.
 
 Vi har valgt at lave et event med både AI og DevOps fordi vi <b>ser mange synergier.</b> 
 AI tilbyder et helt nyt niveau af produktivitet mens DevOps sikrer kvaliteten. De to ting går hånd i hånd i vores øjne.
@@ -60,6 +60,8 @@ Vi fornemmer også at både AI og DevOps er emner der deler vandende. <b>AI er o
 DevOps introducerer <b>en masse regler og struktur</b>. Nogen ser det som religion, mens andre ser dem som rigide processer der <b>dræber enhver form  for kreativitet og produktivit.</b>
 
 Med konceptet Agentic Engineering vil vi forene dem og forhåbentligt <b>vise det bedste af begge verdener!</b> 
+
+Hvis der findes en standard, så brug den! Lad værre med at opfinde den dybe tallerken igen. Det har været vores mantra altid. PackML og ISA 88 for software architecture. OpcUa for communication. PLCOpen for safety og motion osv. DevOps er på mange måder blevet standarden for AI når det kommer til software udvikling. Derfor vil vi ikke skabe vores egen praksis for brugen af AI. Vi vil kunne integrere standarder og værktøjer der allerede findes og virker!
 -->
 
 ---
@@ -106,7 +108,7 @@ class: agenda-slide dark-slide
 <!--
 Pressentation af Agendaen. 
 
-Først en overfladisk gennemgang af AI og DevOps. 
+Først en kort gennemgang af AI og DevOps. 
 Det er ikke alle her der kender koncepterne.
 
 Derefter en mere dybtegående session med Agentic Engineering:
@@ -114,7 +116,7 @@ Hvordan kan vi helt nøjagtigt arbejde med AI i den mere industrielle verden hvo
 Det mener vi at vi er på vej til at løse på B&R's platform.
 
 
-Så har Mads en session om DevOps:
+Så har Mads en session om DevOps efter en kort pause:
 Han vil forklare om hvad der er muligt med B&R platformen.
 Give nogle fede demoer af automatisk test og deployment.
 
@@ -258,7 +260,7 @@ class: dark-slide loop-slide
 1. Agenterne overholder ALTID deres instruktioner i modsætning til mennesker. De er hverken religiøse eller brokker sig over at det er rigidt!
 2. Store dele af DevOps processerne kan automaticeres og spare tid.
 3. Viden bliver gemt i workflows og ikke i individer
-4. Vi kan stadig have fuld kontrol over processen hvis vi integrerer det smart. Det er et ultimativt krav i OT!
+4. Vi har fuld kontrol over processen hvis vi integrerer det smart. Det er et ultimativt krav i OT!
 
 [CLICK]
 <b>DevOps bliver altså selve frameworket for AI <br> 
@@ -316,7 +318,7 @@ Tiden er brugt og deadline er kommet, vi deployer hvad vi har.
 Regningen kommer efter release som bugfix. Man ved aldrig hvornår man rammer et acceptabelt stadie og prisen er derfor uforudsiglig!
 
 [CLICK]
-<b>I midten: Med DevOps:</b> Det er udfra ovenstående at DevOps er en nødvendighed. Men it OT er det ofte for dyrt at implementere til små / mellemstore oneoff projekter. Og alle projekter starter jo som oneoff projekter indtil man bygger maskine nummer 2 :-).   
+<b>I midten: Med DevOps:</b> Det er udfra ovenstående at DevOps er en nødvendighed. Men i OT er det ofte for dyrt at implementere til små / mellemstore oneoff projekter. Og alle projekter starter jo som oneoff projekter indtil man bygger maskine nummer 2 :-).   
 
 Ordentlig planlægning og design koster tid, men er hele fundamentet for udvikling og test af god kvalitet. Bugfix minimeres, og der er allerede vundet tid, samt den endelige kost er mere forudsigelig. Det er tit bare svært at argumentere for den ekstra investering up-front
 
@@ -329,6 +331,10 @@ Review og release-beslutning ligger stadig hos os.
 <b>Den frigjorte tid er ikke nødvendigvis en gratis gevinst</b> - den kan investeres i bedre kontekst, bedre tests og bedre styring og beslutninger.
 
 For første gang i lang tid, bliver det muligt at øge kvaliteten markant uden at investere i markant flere ingeniører.
+
+Flere undersøgelser viser dog, at vi ikke bliver mere produktive med AI. For selvom vi kan reducere selve kodningen, så har det aldrig været dét der var flaskehalsen. Flaskehalsen har altid ligget i review og validering. Noget der i OT verdenen mest af alt har været en manuel og tung process. 
+
+Shift left tankegangen fra Agile handler om at flytte checks og validering hen som en del af specifikationen. Hvis vi på forhånd ved hvordan vi skal validere en ændring, så ved vores agent også hvordan den skal implementeres, så vores fysiske validering bliver hurtigere og med langt færre fejl. 
 
 Transition: Hvad er forskellen på ChatGPT og en OT- Super Agent?
 -->
@@ -1300,6 +1306,327 @@ Det er supernemt at installere med npx kommandoen direkte fra dit harness.
 De mest populære skils er:
 vis <b>grill-with-docs</b>
 
+transition: Og skills er ikke kun teknik og værktøjer. Nogle af de mest populære skills handler om, hvordan man arbejder.
+-->
+
+---
+layout: default
+class: pocock-skills-slide dark-slide
+---
+
+<div class="status-badge general">OPEN SOURCE · MIT</div>
+<div class="kicker">AGENT WORKFLOWS · 02 MIN</div>
+
+# Skills for <span class="accent">real engineers</span>
+
+<p class="pocock-lead">Skills don't only teach an agent <b>how to use a tool</b>. They can encode <b>how to engineer</b>: decades of software development principles, packaged as small, composable steps.</p>
+
+<div class="pocock-contrast">
+  <div class="pocock-contrast-side technical">
+    <mdi-wrench-outline />
+    <div><span>TECHNICAL SKILLS</span><b>How to operate a tool</b><small>as cli · mappView · a library · an API</small></div>
+  </div>
+  <mdi-plus />
+  <div class="pocock-contrast-side principle">
+    <mdi-head-cog-outline />
+    <div><span>PRINCIPLE SKILLS</span><b>How to do the work</b><small>align · model · slice · prove · review · ship</small></div>
+  </div>
+</div>
+
+<div class="pocock-grid">
+  <article class="pocock-card" v-click>
+    <div class="pocock-card-head"><span>01 · ALIGN</span><mdi-account-question-outline /></div>
+    <div class="pocock-commands"><span class="cmd">/grill-me</span><span class="cmd">/grill-with-docs</span></div>
+    <p>The agent interviews <b>you</b> until every branch of the plan is resolved.</p>
+    <small>“No-one knows exactly what they want” · Pragmatic Programmer</small>
+  </article>
+  <article class="pocock-card" v-click>
+    <div class="pocock-card-head"><span>02 · SHARED LANGUAGE</span><mdi-book-alphabet /></div>
+    <div class="pocock-commands"><span class="cmd">/domain-modeling</span></div>
+    <p>One glossary for people and code. Hard decisions recorded as <b>ADRs</b>.</p>
+    <small>Ubiquitous language · Domain-Driven Design</small>
+  </article>
+  <article class="pocock-card" v-click>
+    <div class="pocock-card-head"><span>03 · PLAN IN SLICES</span><mdi-ticket-outline /></div>
+    <div class="pocock-commands"><span class="cmd">/to-spec</span><span class="cmd">/to-tickets</span></div>
+    <p>Spec to issue tracker, then <b>vertical tracer-bullet tickets</b> with blocking edges.</p>
+    <small>Small, deliberate steps · Tracer bullets</small>
+  </article>
+  <article class="pocock-card" v-click>
+    <div class="pocock-card-head"><span>04 · BUILD</span><mdi-hammer-wrench /></div>
+    <div class="pocock-commands"><span class="cmd">/implement</span><span class="cmd">/implement-spec</span></div>
+    <p>One ticket per <b>fresh session</b>, or the whole spec as a task graph with <b>parallel subagents</b>.</p>
+    <small>One task per session · Smart zone</small>
+  </article>
+  <article class="pocock-card" v-click>
+    <div class="pocock-card-head"><span>05 · PROVE IT</span><mdi-test-tube /></div>
+    <div class="pocock-commands"><span class="cmd">/tdd</span><span class="cmd">/diagnosing-bugs</span></div>
+    <p><b>Red → green → refactor</b>, one slice at a time. No fix without a failing test.</p>
+    <small>Feedback rate is your speed limit · TDD</small>
+  </article>
+  <article class="pocock-card" v-click>
+    <div class="pocock-card-head"><span>06 · REVIEW</span><mdi-file-search-outline /></div>
+    <div class="pocock-commands"><span class="cmd">/code-review</span></div>
+    <p>Two independent reviewers: follows the <b>standards</b>? Matches the <b>spec</b>?</p>
+    <small>Four-eyes principle · Fowler code smells</small>
+  </article>
+  <article class="pocock-card" v-click>
+    <div class="pocock-card-head"><span>07 · SHIP + IMPROVE</span><mdi-source-pull /></div>
+    <div class="pocock-commands"><span class="cmd">/pr</span><span class="cmd">/retro</span></div>
+    <p>PR with <b>before/after evidence</b> and a risk call. Mistakes become <b>checks</b>.</p>
+    <small>Continuous improvement · Kaizen</small>
+  </article>
+  <article class="pocock-card" v-click>
+    <div class="pocock-card-head"><span>08 · DESIGN</span><mdi-cube-outline /></div>
+    <div class="pocock-commands"><span class="cmd">/codebase-design</span><span class="cmd">/improve-codebase-architecture</span></div>
+    <p><b>Deep modules</b>: lots of behaviour behind a small interface at a clean seam.</p>
+    <small>Philosophy of Software Design · Ousterhout</small>
+  </article>
+</div>
+
+<div class="pocock-footer" v-click>
+  <a href="https://github.com/mattpocock/skills" target="_blank" rel="noopener"><mdi-github /><span>github.com/mattpocock/skills</span></a>
+  <span class="cmd">npx skills@latest add mattpocock/skills</span>
+</div>
+
+<div class="slide-id">21</div>
+
+<!--
+Et af de mest populære skill-repos på skills.sh er Matt Pococks "Skills for real engineers". Det er interessant, fordi næsten ingen af hans skills handler om et bestemt værktøj eller sprog.
+
+De tekniske skills (som vores as cli, mappView eller et library) lærer agenten <b>hvordan man betjener et værktøj</b>. Matts skills lærer agenten <b>hvordan man arbejder</b>: de gode gamle software-principper, pakket som små skills man kan kombinere og tilpasse.
+
+[CLICK]
+<b>Align</b> – /grill-me og /grill-with-docs. Agenten stiller DIG spørgsmål, indtil planen er gennemtænkt. Den hyppigste fejl er misalignment – agenten byggede ikke det, du ville have.
+
+Det er <b>shift left</b> i praksis: Vi flytter valideringen så langt til venstre i forløbet som muligt – fra test, FAT/SAT og idriftsættelse helt tilbage til kravet. En misforståelse koster et spørgsmål i grilling-fasen. Den samme misforståelse koster en ombygning, når den først opdages ved idriftsættelse ude hos kunden. Med agenter er det endnu vigtigere: Agenten koder så hurtigt, at en forkert antagelse når at blive til en masse kode, før nogen opdager den. Derfor bruger vi den billige tid på spørgsmål, før der skrives en eneste linje kode.
+
+Eksempel på grill-spørgsmål til vores feature: "Skal tælleren nulstilles eller fastholdes efter en fejl?" "Hvad sker der med flasker, der allerede er fyldt men ikke capped?" "Hvem må kvittere fejlen – operatør eller tekniker?"
+
+[CLICK]
+<b>Shared language</b> – /domain-modeling. Et fælles glossary (GLOSSARY.md) og ADR'er for de svære beslutninger. Domain-Driven Design. Agenten bruger færre ord og navngiver ting konsistent.
+
+<b>Eksempel – GLOSSARY.md</b> for vores flaskemaskine:
+
+- <b>Batch</b>: En ordre på et fast antal cappede flasker (f.eks. 100). Tælles i gProductionCount. <i>Undgå: job, run, lot</i>
+- <b>Uncapped bottle</b>: En fyldt flaske, der endnu ikke har passeret capperen. <i>Undgå: open bottle, reject bottle</i>
+- <b>Reject</b>: At fjerne en uncapped bottle fra conveyoren. En reject tæller aldrig med i batchen. <i>Undgå: scrap, discard</i>
+- <b>Fault stop</b>: Kontrolleret stop ved en maskinfejl (PackML Aborting → Aborted). Ikke det samme som et <b>safety stop</b>, som ejes af safety-systemet.
+- <b>Resume</b>: Genstart af en afbrudt batch fra den fastholdte tæller. <i>Undgå: restart (betyder at batchen starter forfra)</i>
+
+Flagged ambiguity: "stop" blev brugt om både fault stop, safety stop og operatørens stop-knap. Løst: tre forskellige termer.
+
+<b>Eksempel – ADR</b> (docs/adr/0003-retain-count-on-fault.md):
+
+- <b>Status</b>: Accepted
+- <b>Kontekst</b>: Ved en fejl midt i en batch skal vi vælge, om gProductionCount nulstilles eller fastholdes. Kunden fakturerer pr. batch, og en nulstilling giver for mange flasker.
+- <b>Beslutning</b>: Tælleren fastholdes i retained memory ved fault stop. Kun en ny batch-ordre nulstiller den. Uncapped bottles rejectes, før der genoptages.
+- <b>Konsekvenser</b>: Tælleren skal overleve en power cycle. HMI'en skal vise den fastholdte værdi. Testen "resume continues from held count" er en blocking gate.
+- <b>Forkastet alternativ</b>: Nulstil og lad operatøren indtaste resterende antal manuelt – for fejlbehæftet.
+
+Pointen: Næste gang en agent (eller en ny kollega) foreslår at nulstille tælleren, står svaret og begrundelsen allerede i repoet. Beslutningen skal ikke diskuteres igen.
+
+[CLICK]
+<b>Plan in slices</b> – /to-spec og /to-tickets. Planen ender i issue trackeren som vertikale tracer-bullet tickets med afhængigheder.
+
+[CLICK]
+<b>Build</b> – /implement og /implement-spec. De tilføjer ikke selv et nyt princip – de orkestrerer de andre: bygger via /tdd og afslutter med /code-review. To måder at arbejde ticketsene på:
+- /implement: én ticket ad gangen, med /clear imellem, så hver ticket starter i smart zone. Du styrer selv.
+- /implement-spec: hele spec'en i ét hug. Den læser ticketsene som en task graph og kører implementer-subagenter parallelt på alle tickets, hvis blockers er løst – alt lander på én integration branch. Det er præcis den vertikale, subagent-drevne arbejdsform vi så på kanban-sliden.
+
+[CLICK]
+<b>Prove it</b> – /tdd og /diagnosing-bugs. Red-green-refactor. Feedback er agentens fartgrænse.
+
+[CLICK]
+<b>Review</b> – /code-review på to akser, kørt som to separate subagenter så de ikke påvirker hinanden: Følger det vores coding standards? Og implementerer det det, spec'en faktisk bad om?
+
+[CLICK]
+<b>Ship + improve</b> – /pr med before/after-evidens og en risikovurdering (one-way eller two-way door), og /retro der forbedrer miljøet efter hver session: mekaniske fejl bliver til checks, vurderinger bliver til standarder.
+
+[CLICK]
+<b>Design</b> – /codebase-design og /improve-codebase-architecture. Dybe moduler – agenter accelererer også software-entropi, hvis man ikke passer på designet.
+
+[CLICK]
+Linket til repoet. Installeres med npx, eller som plugin direkte i Copilot, Claude Code og Codex.
+
+Kilde: https://github.com/mattpocock/skills
+
+transition: Hvordan hænger de så sammen? Lad os se på flowet – og hvilke problemer hvert skridt løser.
+-->
+
+---
+layout: default
+class: mflow-slide dark-slide
+---
+
+<div class="status-badge general">MAIN FLOW</div>
+<div class="kicker">AGENT WORKFLOWS · 03 MIN</div>
+
+# Idea to PR: <span class="accent">what each step fixes</span>
+
+<div class="mflow-tree">
+  <div class="mflow-group" v-click="1">
+    <svg class="mflow-wires" viewBox="0 0 1140 390" aria-hidden="true">
+      <defs><marker id="mflow-head-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" /></marker></defs>
+      <path d="M150 52 H194" marker-end="url(#mflow-head-a)" />
+      <path d="M346 52 H390" marker-end="url(#mflow-head-a)" />
+      <path d="M552 52 H596" marker-end="url(#mflow-head-a)" />
+      <path d="M738 52 H782" marker-end="url(#mflow-head-a)" />
+      <path d="M924 52 H968" marker-end="url(#mflow-head-a)" />
+      <path d="M271 104 V150" marker-end="url(#mflow-head-a)" />
+      <path class="dashed" d="M196 196 H75 V106" marker-end="url(#mflow-head-a)" />
+    </svg>
+    <div class="mflow-node plan" style="left: 0; top: 0; width: 150px; height: 104px">
+      <span class="mflow-start">IDEA</span>
+      <span class="cmd">/grill-with-docs</span>
+      <p>Interview until aligned. Writes <b>GLOSSARY + ADRs</b>.</p>
+      <small><mdi-alert-circle-outline />Built the wrong thing</small>
+    </div>
+    <div class="mflow-decision" style="left: 196px; top: 0; width: 150px; height: 104px">
+      <b>Settled on paper?</b><small>or must it run first?</small>
+    </div>
+    <div class="mflow-decision" style="left: 392px; top: 0; width: 160px; height: 104px">
+      <b>Bigger than one session?</b><small>fits one smart zone?</small>
+    </div>
+    <div class="mflow-node plan" style="left: 598px; top: 0; width: 140px; height: 104px">
+      <span class="cmd">/to-spec</span>
+      <p>Spec in the <b>issue tracker</b>, modules named.</p>
+      <small><mdi-alert-circle-outline />Plan lost in chat</small>
+    </div>
+    <div class="mflow-node plan" style="left: 784px; top: 0; width: 140px; height: 104px">
+      <span class="cmd">/to-tickets</span>
+      <p><b>Vertical</b> tracer-bullet slices.</p>
+      <small><mdi-alert-circle-outline />Layers, no feedback</small>
+    </div>
+    <div class="mflow-decision" style="left: 970px; top: 0; width: 170px; height: 104px">
+      <b>Drive it yourself?</b><small>or orchestrate subagents</small>
+    </div>
+    <div class="mflow-node detour" style="left: 196px; top: 152px; width: 150px; height: 88px">
+      <span class="cmd">/prototype</span>
+      <p>Throwaway code answers <b>one question</b>.</p>
+      <small><mdi-alert-circle-outline />Guessing at state or UI</small>
+    </div>
+    <span class="mflow-edge yes" style="left: 356px; top: 34px">YES</span>
+    <span class="mflow-edge yes" style="left: 562px; top: 34px">YES</span>
+    <span class="mflow-edge no" style="left: 278px; top: 116px">NO</span>
+    <span class="mflow-wire-label" style="left: 84px; top: 128px">/handoff<br>back</span>
+  </div>
+
+  <div class="mflow-group" v-click="2">
+    <svg class="mflow-wires" viewBox="0 0 1140 390" aria-hidden="true">
+      <defs><marker id="mflow-head-b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" /></marker></defs>
+      <path d="M472 104 V150" marker-end="url(#mflow-head-b)" />
+      <path d="M1055 104 V150" marker-end="url(#mflow-head-b)" />
+      <path d="M1055 128 H868 V150" marker-end="url(#mflow-head-b)" />
+    </svg>
+    <div class="mflow-node build" style="left: 392px; top: 152px; width: 160px; height: 88px">
+      <span class="cmd">/implement</span>
+      <p>Build it <b>right here</b>, same window.</p>
+      <small><mdi-alert-circle-outline />Ceremony for small work</small>
+    </div>
+    <div class="mflow-node build" style="left: 788px; top: 152px; width: 160px; height: 88px">
+      <span class="cmd">/implement</span>
+      <p>One ticket, then <b>/clear</b>.</p>
+      <small><mdi-alert-circle-outline />Context rot across tasks</small>
+    </div>
+    <div class="mflow-node build" style="left: 972px; top: 152px; width: 168px; height: 88px">
+      <span class="cmd">/implement-spec</span>
+      <p>Task graph, <b>parallel subagents</b>.</p>
+      <small><mdi-alert-circle-outline />You as the bottleneck</small>
+    </div>
+    <span class="mflow-edge no" style="left: 479px; top: 116px">NO</span>
+    <span class="mflow-edge yes" style="left: 900px; top: 112px">YES</span>
+    <span class="mflow-edge no" style="left: 1062px; top: 134px">NO</span>
+  </div>
+
+  <div class="mflow-group ship" v-click="3">
+    <svg class="mflow-wires" viewBox="0 0 1140 390" aria-hidden="true">
+      <defs><marker id="mflow-head-c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" /></marker></defs>
+      <path d="M472 240 V294" marker-end="url(#mflow-head-c)" />
+      <path d="M868 240 V268 H472" />
+      <path d="M1055 240 V268 H868" />
+      <path d="M552 343 H596" marker-end="url(#mflow-head-c)" />
+      <path d="M758 343 H802" marker-end="url(#mflow-head-c)" />
+      <path d="M954 343 H998" marker-end="url(#mflow-head-c)" />
+    </svg>
+    <div class="mflow-node ship" style="left: 392px; top: 296px; width: 160px; height: 94px">
+      <span class="cmd">/tdd</span>
+      <p><b>Red &rarr; green &rarr; refactor</b>, one slice at a time.</p>
+      <small><mdi-alert-circle-outline />Code that doesn't work</small>
+    </div>
+    <div class="mflow-node ship" style="left: 598px; top: 296px; width: 160px; height: 94px">
+      <span class="cmd">/code-review</span>
+      <p><b>Standards</b> + <b>spec</b>, reviewed in parallel.</p>
+      <small><mdi-alert-circle-outline />Drift from rules + intent</small>
+    </div>
+    <div class="mflow-node ship" style="left: 804px; top: 296px; width: 150px; height: 94px">
+      <span class="cmd">/pr</span>
+      <p><b>Evidence</b> + one- or two-way door.</p>
+      <small><mdi-alert-circle-outline />Can't judge the risk</small>
+    </div>
+    <div class="mflow-node ship" style="left: 1000px; top: 296px; width: 140px; height: 94px">
+      <span class="cmd">/retro</span>
+      <p>Mistakes become <b>checks</b>.</p>
+      <small><mdi-alert-circle-outline />Same mistake twice</small>
+    </div>
+    <span class="mflow-wire-label" style="left: 600px; top: 254px">EVERY PATH &middot; VERIFY + SHIP</span>
+  </div>
+
+  <div class="mflow-underneath" v-click="4">
+    <span>UNDERNEATH EVERY STEP</span>
+    <div><span class="cmd">/domain-modeling</span><b>GLOSSARY.md + ADRs</b></div>
+    <div><span class="cmd">/codebase-design</span><b>deep modules, clean seams</b></div>
+  </div>
+</div>
+
+<div class="mflow-zones" v-click="5">
+  <div class="mflow-zones-label"><span>CONTEXT WINDOW</span><b>Plan around the smart zone, not the limit</b></div>
+  <div class="mflow-meter">
+    <div class="mflow-meter-bar">
+      <div class="smart"><b>SMART ZONE</b><small>sharp · focused · good recall</small></div>
+      <div class="dumb"><b>DUMB ZONE</b><small>sloppy · forgetful · hallucinates</small></div>
+      <i class="mflow-meter-mark"><span>~125–150K TOKENS</span></i>
+      <i class="mflow-meter-limit"><span>WINDOW LIMIT</span></i>
+    </div>
+    <div class="mflow-meter-fills">
+      <div class="plan"><span>PLAN</span><i style="width: 52%"></i><small>grill → spec → tickets</small></div>
+      <div class="ticket"><span>T1</span><i style="width: 30%"></i></div>
+      <div class="ticket"><span>T2</span><i style="width: 26%"></i></div>
+      <div class="ticket"><span>T3</span><i style="width: 34%"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="slide-id">22</div>
+
+<!--
+Det her er Matts "main flow" – fra idé til pull request – og for hvert skridt: hvilket problem løser det?
+
+[CLICK]
+<b>PLAN-fasen</b> kører i ét sammenhængende context window.
+
+/grill-with-docs: Agenten interviewer dig. Løser misalignment. Samtidig skriver den et GLOSSARY og ADR'er (Architecture Decision Records), så beslutningerne ikke skal diskuteres igen næste gang.
+
+Første beslutning: Kan alle spørgsmål afklares på papir? Hvis ikke – f.eks. en state machine eller en HMI man skal se – så laver man en throwaway /prototype i en separat session, bridged med /handoff.
+
+Anden beslutning: Er det større end én session – kan det ikke løses inden for én smart zone? Hvis ja: /to-spec lægger planen i issue trackeren, og /to-tickets skærer den op i <b>vertikale slices</b> – tracer bullets gennem hele stakken, ligesom vi så med kanban-boardet.
+
+[CLICK]
+<b>BUILD-fasen</b>: Var svaret nej – det passer i én session – så går man direkte til /implement i samme vindue. Ellers får hver ticket et frisk context window, og her er den sidste beslutning: Vil du selv styre byggeriet? Så kører du /implement én ticket ad gangen med /clear imellem. Vil du hellere orkestrere end køre hver ticket selv? Så tager /implement-spec hele spec'en: den læser ticketsene som en task graph, kører implementer-subagenter parallelt på alle tickets, hvis blockers er løst, og samler det på én integration branch.
+
+[CLICK]
+<b>VERIFY + SHIP</b>: Uanset hvilken vej man tog, ender alle i samme spor. Alle veje bygger via /tdd – red, green, refactor – og afslutter med /code-review på to akser: følger det vores standarder, og gør det det spec'en siger? (/implement reviewer pr. ticket, /implement-spec kører ét review over hele integration branchen.) /pr former pull requesten med evidens og en vurdering af risikoen: one-way eller two-way door. /retro bagefter forbedrer miljøet: mekaniske fejl bliver til deterministiske checks, vurderinger bliver til coding standards.
+
+[CLICK]
+Under det hele ligger vokabularet: /domain-modeling holder sproget skarpt og ADR'erne opdaterede. /codebase-design giver dybe moduler med rene seams, som er nemme at teste.
+
+[CLICK]
+Og hvorfor alt det her med context windows? <b>Smart zone vs dumb zone.</b> Tidligt i en session er agenten skarp. Efterhånden som konteksten vokser, bliver den sjusket, glemmer instrukser og hallucinerer mere – samme model, bare mere kontekst. Det starter typisk omkring 125-150K tokens, længe før vinduet er fuldt.
+
+Derfor: Planlægning i ét vindue, så grilling, spec og tickets bygger på samme tænkning. Og så /clear mellem hver ticket, så hver implementering starter i smart zone. Det er præcis derfor vertikale slices er så vigtige – en ticket skal kunne løses inden for én smart zone.
+
+Kilder: https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md og https://github.com/mattpocock/dictionary-of-ai-coding/blob/main/dictionary/Smart%20zone.md
+
 transition: Men man slipper ikke for at lave sine egne skills. Man har sine egne krav, sine egne principper og sine egne standarder.
 -->
 
@@ -1352,7 +1679,7 @@ class: guardrails-slide dark-slide
   <strong>READ · CHANGE · VERIFY</strong>
 </div>
 
-<div class="slide-id">21</div>
+<div class="slide-id">23</div>
 
 <!--
 Når man er blevet dygtig til at skrive skills og instruktioner (Der findes selvfølgelig skills der er gode til at skrive skills eller agent.md filer) så kan man begynde at designe sine guardrails.
@@ -1422,7 +1749,7 @@ class: enforcement-slide
   <span>CONTEXT</span><i>+</i><span>ACTION</span><i>+</i><span>EVIDENCE</span><i>+</i><span>ACCOUNTABILITY</span><b>= AGENTIC ENGINEERING</b>
 </div>
 
-<div class="slide-id">22</div>
+<div class="slide-id">24</div>
 
 <!--
 Jeg tror alle har forstået at guardrails styrer og guider workflowet, mens tests er deterministiske fixpunkter (gates) der holder agenten igang indtil de er opfyldt.
@@ -1449,7 +1776,7 @@ class: feedback-slide dark-slide
 
 <AutomationStudioAgent />
 
-<div class="slide-id">23</div>
+<div class="slide-id">25</div>
 
 <!--
 Et agentforslag er først værdifuldt, når vi kan lukke loopet helt. Før loopet kan handle, skal det have domænekontekst: projektstruktur, produkt- og versionsviden, regler og intent. Projektet skal derefter kunne bygges reproducerbart. Vi skal kunne starte en kontrolleret simulation, stimulere en tilstand, observere variable og logbook og sammenligne resultatet med et krav.
@@ -1472,7 +1799,7 @@ class: planning-slide dark-slide
 
 <AgentWorkflow />
 
-<div class="slide-id">24</div>
+<div class="slide-id">26</div>
 
 <!--
 "Recover efter en aksefejl" lyder som en opgave, men det er ikke en specifikation. Agenten kan researche eksisterende kode og søge viden. Men intention og trade-offs skal tilbage til os så vi kan tage stilling.
@@ -1481,9 +1808,9 @@ Her er et eksempel på hvordan et fuldt workflow kunne se ud der leder direkte t
 
 Den første workflow handler om at få den rigtige opgave beskrevet. 
 
-Den anden kan være fuldt ud aftomatisk, når den er afgrænset, isoleret og har vundet vores tillid. 
+Den anden kan være fuldt ud aftomatisk, når den er afgrænset, isoleret og har vundet vores tillid. Rækkefølgen følger Matt Pococks /implement-spec: hver ticket bygges test-first med /tdd i sit eget worktree, merges ind på én integration branch, og først når alt er grønt, kører én /code-review på hele branchen – standarder og spec. Test før review: den dyre reviewer skal ikke bruge tokens på kode, der ikke virker. Til sidst markerer agenten PR'en klar med /pr: evidens før/efter og merge danger – one-way eller two-way door.
 
-Den sidste handler om validering og optimering af systemet.
+Den sidste handler om validering og optimering af systemet. PR'en er evidenspakken: vi tjekker at testene faktisk beviser intentionen, ser evt. på maskinen, og tager den ansvarlige beslutning om at merge. Bagefter kører /retro: fejl agenten lavede bliver til deterministiske checks (lint, CI), vurderinger bliver til coding standards til revieweren. Det er "agent evaluation" – næste kørsel bliver bedre.
 
 transition: Korte spørgsmål - derefter PAUSE 13.15-13.30.
 -->
@@ -1535,7 +1862,7 @@ class: devops-cover ai-workshop-cover dark-slide
   <div><span>04</span><b>RELEASE</b><small>reviewable change</small></div>
 </div>
 
-<div class="slide-id">25</div>
+<div class="slide-id">27</div>
 
 <!--
 "Jeg hedder Mads Andersen og har arbejdet næsten 8 år hos B&R.
@@ -1618,7 +1945,7 @@ class: devops-intro-slide dark-slide
 <div class="devops-intro-note">DevOps covers many practices and disciplines.
 Today we focus on the software delivery flow: <strong>Code → Build → Test → Deploy.</strong></div>
 
-<div class="slide-id">26</div>
+<div class="slide-id">28</div>
 
 <!--
 Title: What is DevOps
@@ -1725,7 +2052,7 @@ class: old-way-slide dark-slide
   <blockquote><strong>If AI helps us create 10&times; more changes, we need a way to verify 10&times; more changes.</strong></blockquote>
 </div>
 
-<div class="slide-id">27</div>
+<div class="slide-id">29</div>
 
 <!--
 Lad os prøve at kigge på hvordan softwarelevering ofte har fungeret historisk.
@@ -1867,7 +2194,7 @@ class: devops-pipeline dark-slide
   <strong>Monitor what happened. Feed the next change.</strong>
 </div>
 
-<div class="slide-id">28</div>
+<div class="slide-id">30</div>
 
 <!--
 Continuous Integration: hver ændring bygges, testes og verificeres, mens den stadig er lille. Hvis en agent laver 20 ændringer om dagen, gennemgår vi dem ikke manuelt - feedback skal ligge tæt på ændringen.
@@ -1951,7 +2278,7 @@ class: tooling-matters-slide dark-slide
   <small>The capability must also be exposed programmatically.</small>
 </div>
 
-<div class="slide-id">29</div>
+<div class="slide-id">31</div>
 
 <!--
 Vi har nu snakket om CI og CD.
@@ -2101,7 +2428,7 @@ class: as-cli-intro-slide dark-slide
   </div>
 </div>
 
-<div class="slide-id">30</div>
+<div class="slide-id">32</div>
 
 <!--
 KORT (ca. 1 min) - Lars viste as CLI fra agentens side. Det er præcis det samme værktøj, pipelinen bruger.
@@ -2132,7 +2459,7 @@ class: factory-slide dark-slide
   <strong>A programmatic interface enables automated workflows. <span class="accent">The human still owns the merge.</span></strong>
 </div>
 
-<div class="slide-id">31</div>
+<div class="slide-id">33</div>
 
 <!--
 Når Automation Studio kan styres programmatisk, åbner det for noget der rækker ud over en klassisk pipeline.
@@ -2194,7 +2521,7 @@ class: as-cli-demo-slide dark-slide
   <strong>Protects quality. Builds confidence. Catches issues early.</strong>
 </div>
 
-<div class="slide-id">32</div>
+<div class="slide-id">34</div>
 
 <!--
 KORT VERSION (ca. 3 min)
@@ -2229,7 +2556,7 @@ class: machine-demo-slide dark-slide
   <BottleConveyor state="running" :count="42" />
 </div>
 
-<div class="slide-id">33</div>
+<div class="slide-id">35</div>
 
 <!--
 Indtil nu har vi kigget på as CLI som et softwareprojekt.
@@ -2355,7 +2682,7 @@ class: hmi-testing-slide dark-slide
   <p>Start machine &bull; Change recipe &bull; Acknowledge alarm &bull; Verify status indication</p>
 </div>
 
-<div class="slide-id">34</div>
+<div class="slide-id">36</div>
 
 <!--
 Den sidste demo handler om noget som traditionelt har været svært at automatisere.
@@ -2454,7 +2781,7 @@ class: devops-mountain-slide dark-slide
   <b>Success comes from taking the next step, not from reaching the summit immediately.</b>
 </div>
 
-<div class="slide-id">35</div>
+<div class="slide-id">37</div>
 
 <!--
 The goal of DevOps is not to build a perfect CI/CD system overnight.
@@ -2504,7 +2831,7 @@ class: working-in-progress dark-slide
   <p>Do you have suggestions for our next priorities?</p>
 </div>
 
-<div class="slide-id">36</div>
+<div class="slide-id">38</div>
 
 <!--
 
@@ -2585,7 +2912,7 @@ class: questions-slide dark-slide
 
 <div class="questions-footer"><span>THANK YOU</span><i></i><b>B&amp;R INDUSTRIAL AUTOMATION &middot; AGENTIC ENGINEERING + DEVOPS</b></div>
 
-<div class="slide-id">37</div>
+<div class="slide-id">39</div>
 
 ---
 layout: default
