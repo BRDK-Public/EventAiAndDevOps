@@ -11,6 +11,16 @@ pytest -q -s test_machine_sim.py -rA
 
 The `-s` option shows the parsed build, ARsim, PLC, and runtime logbook responses while the tests run.
 
+To run only some steps of `run-integration-tests.ps1`, pass their names (wildcards allowed) to `-Only`
+from `DevOps/DevOpsDemo/`. Setup steps (build, ARsim boot, connect) and the runtime logbook guards
+always run:
+
+```powershell
+.\tests\run-integration-tests.ps1 -Only 'Reset counter*'
+```
+
+The software factory's Automated check uses this to run only the Test-Steps a pull request adds.
+
 These Playwright tests check the running DevOpsDemo HMI.
 
 ## Get started
