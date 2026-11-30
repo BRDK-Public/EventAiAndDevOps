@@ -1,5 +1,6 @@
 VAR
 	em : {REDUND_UNREPLICABLE} EquipmentModule;
+	hmi : hmi_typ; (* HMI interface of the equipment module *)
 	Axis : MpAxisBasic;
 	Parameters : MpAxisBasicParType;
 	simulateAxisError : BOOL;

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 
 from ascli import AsCli, AsCliResult, as_int, collect_log_entries
@@ -69,6 +70,13 @@ def test_06_runtime_logbook_has_no_errors(as_cli: AsCli):
 
 def test_07_packml_state_machine_ready(as_cli: AsCli):
     wait_for_all_modules_in_state(as_cli, STATE_STOPPED)
+
+
+def test_07b_hmi_packml_state_name_for_every_module(as_cli: AsCli):
+    for module_task in MODULE_TASKS:
+        name = str(as_cli.read_var("hmi.packmlState", task=module_task)).strip().strip("\"'")
+        print(f"\n{module_task}: hmi.packmlState = {name}", flush=True)
+        assert re.fullmatch(r"STATE_[A-Z]+", name), f"{module_task}:hmi.packmlState is not a PackML state name: {name!r}"
 
 
 def test_08_packml_start_and_stop_flow(as_cli: AsCli):

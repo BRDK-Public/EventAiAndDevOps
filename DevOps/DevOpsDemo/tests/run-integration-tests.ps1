@@ -507,6 +507,16 @@ try {
         Wait-ForAllModulesInState -ExpectedState $stoppedState | Out-Null       
     }
 
+    Test-Step 'HMI PackML state name for every module' {
+        foreach ($task in $moduleTasks) {
+            $read = Invoke-Cli -CliArgs @('var', 'read', 'hmi.packmlState', '--task', $task)
+            if ($read.Exit -ne 0) { throw "var read hmi.packmlState for $task failed with $($read.Exit): $($read.Out)" }
+            $name = "$(Get-CliValue -Payload $read.Json -Fallback $read.Out)".Trim().Trim('"').Trim("'")
+            Write-Host ('        {0,-12} | hmi.packmlState = {1}' -f $task, $name) -ForegroundColor DarkGray
+            if ($name -notmatch '^STATE_[A-Z]+$') { throw "${task}:hmi.packmlState is not a PackML state name: '$name'" }
+        }
+    }
+
     Test-Step 'PackML start and stop flow' {
         $start = Invoke-Cli -CliArgs @('var', 'write', 'hmi.startMachine', '--value', 'true', '--task', 'Main')
         if ($start.Exit -ne 0) { throw "Start command failed with $($start.Exit): $($start.Out)" }

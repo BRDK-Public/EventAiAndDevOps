@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<BindingsSet id="HD_LS1_contentSDM" xmlns="http://www.br-automation.com/iat2015/binding/engineering/v2" xmlns:bt="http://www.br-automation.com/iat2015/bindingListTypes/engineering/v2" xmlns:be="http://www.br-automation.com/iat2015/bindingListEmbedded/engineering/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Bindings>
+    <Binding mode="oneWay">
+      <Source xsi:type="opcUa" refId="::Main:hmi.packmlState" attribute="value" />
+      <Target xsi:type="brease" contentRefId="HD_LS1_contentSDM" widgetRefId="TextOutputMachineState" attribute="value" />
+    </Binding>
+    <Binding mode="oneWay">
+      <Source xsi:type="opcUa" refId="::EM_Conveyo:hmi.packmlState" attribute="value" />
+      <Target xsi:type="brease" contentRefId="HD_LS1_contentSDM" widgetRefId="TextOutputConveyorState" attribute="value" />
+    </Binding>
+    <Binding mode="oneWay">
+      <Source xsi:type="opcUa" refId="::EM_Filler:hmi.packmlState" attribute="value" />
+      <Target xsi:type="brease" contentRefId="HD_LS1_contentSDM" widgetRefId="TextOutputFillerState" attribute="value" />
+    </Binding>
+    <Binding mode="oneWay">
+      <Source xsi:type="opcUa" refId="::EM_Capper:hmi.packmlState" attribute="value" />
+      <Target xsi:type="brease" contentRefId="HD_LS1_contentSDM" widgetRefId="TextOutputCapperState" attribute="value" />
+    </Binding>
+  </Bindings>
+</BindingsSet>
