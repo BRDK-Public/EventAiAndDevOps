@@ -50,7 +50,7 @@ layout: cover
 
 <!--
 Introduktion af os selv.
-Vi har arbejdet med AI de seneste 2 år, hvor vi er nu.
+Vi har arbejdet med AI de seneste 2,5 år, hvor vi er nu.
 
 Vi har valgt at lave et event med både AI og DevOps fordi vi <b>ser mange synergier.</b> 
 AI tilbyder et helt nyt niveau af produktivitet mens DevOps sikrer kvaliteten. De to ting går hånd i hånd i vores øjne.
@@ -60,6 +60,8 @@ Vi fornemmer også at både AI og DevOps er emner der deler vandende. <b>AI er o
 DevOps introducerer <b>en masse regler og struktur</b>. Nogen ser det som religion, mens andre ser dem som rigide processer der <b>dræber enhver form  for kreativitet og produktivit.</b>
 
 Med konceptet Agentic Engineering vil vi forene dem og forhåbentligt <b>vise det bedste af begge verdener!</b> 
+
+Hvis der findes en standard, så brug den! Lad værre med at opfinde den dybe tallerken igen. Det har været vores mantra altid. PackML og ISA 88 for software architecture. OpcUa for communication. PLCOpen for safety og motion osv. DevOps er på mange måder blevet standarden for AI når det kommer til software udvikling. Derfor vil vi ikke skabe vores egen praksis for brugen af AI. Vi vil kunne integrere standarder og værktøjer der allerede findes og virker!
 -->
 
 ---
@@ -106,7 +108,7 @@ class: agenda-slide dark-slide
 <!--
 Pressentation af Agendaen. 
 
-Først en overfladisk gennemgang af AI og DevOps. 
+Først en kort gennemgang af AI og DevOps. 
 Det er ikke alle her der kender koncepterne.
 
 Derefter en mere dybtegående session med Agentic Engineering:
@@ -114,7 +116,7 @@ Hvordan kan vi helt nøjagtigt arbejde med AI i den mere industrielle verden hvo
 Det mener vi at vi er på vej til at løse på B&R's platform.
 
 
-Så har Mads en session om DevOps:
+Så har Mads en session om DevOps efter en kort pause:
 Han vil forklare om hvad der er muligt med B&R platformen.
 Give nogle fede demoer af automatisk test og deployment.
 
@@ -258,7 +260,7 @@ class: dark-slide loop-slide
 1. Agenterne overholder ALTID deres instruktioner i modsætning til mennesker. De er hverken religiøse eller brokker sig over at det er rigidt!
 2. Store dele af DevOps processerne kan automaticeres og spare tid.
 3. Viden bliver gemt i workflows og ikke i individer
-4. Vi kan stadig have fuld kontrol over processen hvis vi integrerer det smart. Det er et ultimativt krav i OT!
+4. Vi har fuld kontrol over processen hvis vi integrerer det smart. Det er et ultimativt krav i OT!
 
 [CLICK]
 <b>DevOps bliver altså selve frameworket for AI <br> 
@@ -316,7 +318,7 @@ Tiden er brugt og deadline er kommet, vi deployer hvad vi har.
 Regningen kommer efter release som bugfix. Man ved aldrig hvornår man rammer et acceptabelt stadie og prisen er derfor uforudsiglig!
 
 [CLICK]
-<b>I midten: Med DevOps:</b> Det er udfra ovenstående at DevOps er en nødvendighed. Men it OT er det ofte for dyrt at implementere til små / mellemstore oneoff projekter. Og alle projekter starter jo som oneoff projekter indtil man bygger maskine nummer 2 :-).   
+<b>I midten: Med DevOps:</b> Det er udfra ovenstående at DevOps er en nødvendighed. Men i OT er det ofte for dyrt at implementere til små / mellemstore oneoff projekter. Og alle projekter starter jo som oneoff projekter indtil man bygger maskine nummer 2 :-).   
 
 Ordentlig planlægning og design koster tid, men er hele fundamentet for udvikling og test af god kvalitet. Bugfix minimeres, og der er allerede vundet tid, samt den endelige kost er mere forudsigelig. Det er tit bare svært at argumentere for den ekstra investering up-front
 
@@ -329,6 +331,10 @@ Review og release-beslutning ligger stadig hos os.
 <b>Den frigjorte tid er ikke nødvendigvis en gratis gevinst</b> - den kan investeres i bedre kontekst, bedre tests og bedre styring og beslutninger.
 
 For første gang i lang tid, bliver det muligt at øge kvaliteten markant uden at investere i markant flere ingeniører.
+
+Flere undersøgelser viser dog, at vi ikke bliver mere produktive med AI. For selvom vi kan reducere selve kodningen, så har det aldrig været dét der var flaskehalsen. Flaskehalsen har altid ligget i review og validering. Noget der i OT verdenen mest af alt har været en manuel og tung process. 
+
+Shift left tankegangen fra Agile handler om at flytte checks og validering hen som en del af specifikationen. Hvis vi på forhånd ved hvordan vi skal validere en ændring, så ved vores agent også hvordan den skal implementeres, så vores fysiske validering bliver hurtigere og med langt færre fejl. 
 
 Transition: Hvad er forskellen på ChatGPT og en OT- Super Agent?
 -->
