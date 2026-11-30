@@ -26,6 +26,8 @@ jobs:
       REPO: ${{ github.repository }}
       ISSUE: ${{ github.event.issue.number }}
       ACTOR: ${{ github.event.sender.login }}
+      # Repository variable FACTORY_MODEL overrides the model; set it to "auto" to let GitHub choose.
+      FACTORY_MODEL: ${{ vars.FACTORY_MODEL || 'claude-opus-5.5' }}
 
     steps:
       # The repo is public and triage-role users can apply labels, so the label alone
@@ -58,13 +60,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
         run: |
-          jq -n --arg repo "$REPO" '{
+          jq -n --arg repo "$REPO" --arg model "$FACTORY_MODEL" '{
             assignees: ["copilot-swe-agent[bot]"],
-            agent_assignment: {
+            agent_assignment: ({
               target_repo: $repo,
               base_branch: "main",
               custom_instructions: "You are the Implementer task of the software factory in this repository. Follow the \"Software factory\" section of AGENTS.md exactly: new Test-Steps first for PLC behaviour, compile with as build only (at most 3 builds, never ARsim), and always finish with a draft pull request whose description carries the Evidence block."
-            }
+                          } + (if $model == "auto" then {} else {model: $model} end))
           }' > assignment.json
 
           # The assignees endpoint silently drops assignees it cannot add, so verify the result.
@@ -84,4 +86,4 @@ jobs:
         run: |
           gh issue comment "$ISSUE" --repo "$REPO" --body "🏭 **Software factory:** @$ACTOR marked this a Ready ticket, so the **Implementer task** has started.
 
-          Copilot cloud agent is now working on the self-hosted runner \`BUILDSERVER\`: it writes the change and compiles with \`as build\` (max 3 builds); the Automated check then runs the new ARsim tests on the PR. It will open a draft pull request with Evidence and link it here. ([trigger run]($RUN_URL))"
+          Copilot cloud agent (model: \`$FACTORY_MODEL\`) is now working on the self-hosted runner \`BUILDSERVER\`: it writes the change and compiles with \`as build\` (max 3 builds); the Automated check then runs the new ARsim tests on the PR. It will open a draft pull request with Evidence and link it here. ([trigger run]($RUN_URL))"
