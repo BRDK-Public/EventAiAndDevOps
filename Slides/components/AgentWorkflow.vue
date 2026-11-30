@@ -24,6 +24,7 @@ type WorkflowStage = {
   evidence: string
   handoff: string
   optional?: boolean
+  skill?: string
   prompt?: string
   aiOutput?: string
   illustration?: 'coverage' | 'physical' | 'reasoning' | 'review' | 'test' | 'merge' | 'pr'
@@ -84,6 +85,7 @@ const delegationHeaderHeight = 14
 const subagentLaneHeight = 20
 const routeNodeClearance = 11
 const feedbackGutter = 64
+const loopGutter = 22
 
 const workflows: WorkflowDefinition[] = [
   {
@@ -123,6 +125,7 @@ const workflows: WorkflowDefinition[] = [
         lane: 'clarifier',
         column: 2,
         columnLabel: 'QUESTIONS',
+        skill: '/grill-with-docs',
         label: 'Ask critical questions',
         nodeLabel: 'CLARIFY',
         owner: 'AGENT',
@@ -153,6 +156,7 @@ const workflows: WorkflowDefinition[] = [
         lane: 'spec',
         column: 4,
         columnLabel: 'SPEC',
+        skill: '/to-spec',
         label: 'Write the spec (optional)',
         nodeLabel: 'SPEC',
         owner: 'AGENT',
@@ -173,6 +177,7 @@ const workflows: WorkflowDefinition[] = [
         lane: 'tickets',
         column: 5,
         columnLabel: 'TICKETS',
+        skill: '/to-tickets',
         label: 'Split into tickets',
         nodeLabel: 'TICKETS',
         owner: 'AGENT',
@@ -211,20 +216,19 @@ const workflows: WorkflowDefinition[] = [
     id: 'implementation',
     number: '02',
     code: 'IMPLEMENTATION',
-    title: 'Issues to integrated feature',
+    title: 'Tickets to ready PR',
     mode: 'AFK',
-    summary: 'Plan dependencies, implement isolated issues, review and test in a loop, then merge completed issue branches.',
-    ownership: ['AGENT PLANNING', 'REVIEW + TEST LOOP', 'FEATURE INTEGRATION'],
+    summary: 'Work the ticket graph: TDD each ticket in a fresh worktree, merge into one integration branch, review once, then mark the PR ready with evidence.',
+    ownership: ['AGENT ORCHESTRATION', 'TDD + MERGE LOOP', 'REVIEW + PR'],
     loops: [
-      { from: 2, to: 1, label: 'CHANGES' },
-      { from: 3, to: 1, label: 'FAILED' },
+      { from: 2, to: 1, label: 'NEXT FRONTIER' },
+      { from: 3, to: 1, label: 'FIXES' },
     ],
     lanes: [
-      { id: 'planner', kind: 'agent', label: 'AGENT', sublabel: 'planner' },
+      { id: 'planner', kind: 'agent', label: 'AGENT', sublabel: 'orchestrator' },
       { id: 'implementer', kind: 'agent', label: 'AGENT', sublabel: 'implementer / cheap' },
-      { id: 'reviewer', kind: 'agent', label: 'AGENT', sublabel: 'reviewer / expensive' },
-      { id: 'tester', kind: 'agent', label: 'AGENT', sublabel: 'test agent' },
       { id: 'merger', kind: 'agent', label: 'AGENT', sublabel: 'merger / diff only' },
+      { id: 'reviewer', kind: 'agent', label: 'AGENT', sublabel: 'reviewer / expensive' },
     ],
     stages: [
       {
@@ -233,17 +237,18 @@ const workflows: WorkflowDefinition[] = [
         lane: 'planner',
         column: 1,
         columnLabel: 'PLAN',
-        label: 'Plan and branch',
+        skill: '/implement-spec',
+        label: 'Read the task graph',
         nodeLabel: 'PLAN',
         owner: 'AGENT',
-        model: 'PLANNER',
-        description: 'Inspect open issues, order dependencies, identify parallel work, create an issue branch from the correct parent branch, and hand the current commit plus issue to the implementer.',
-        evidence: 'plan + branch + handoff',
-        handoff: 'commit + issue',
+        model: 'ORCHESTRATOR',
+        description: 'Read the spec and tickets as a task graph with blocking relationships, find the frontier of tickets that are ready, and create one integration branch for the whole spec.',
+        evidence: 'task graph + integration branch',
+        handoff: 'ready tickets',
         kanban: [
-          { title: 'OPEN', tickets: [{ id: 'ISSUE-14', title: 'Stop and show the fault' }] },
-          { title: 'READY', tickets: [{ id: 'ISSUE-15', title: 'Reject uncapped bottles' }] },
-          { title: 'SELECTED', tickets: [{ id: 'ISSUE-16', title: 'Resume the same batch', selected: true }] },
+          { title: 'BLOCKED', tickets: [{ id: 'ISSUE-16', title: 'Resume the same batch' }] },
+          { title: 'FRONTIER', tickets: [{ id: 'ISSUE-15', title: 'Reject uncapped bottles' }] },
+          { title: 'RUNNING', tickets: [{ id: 'ISSUE-14', title: 'Stop and show the fault', selected: true }] },
         ],
       },
       {
@@ -251,14 +256,15 @@ const workflows: WorkflowDefinition[] = [
         id: 'implement',
         lane: 'implementer',
         column: 2,
-        columnLabel: 'IMPLEMENT',
-        label: 'Implement and test',
-        nodeLabel: 'CODE + TEST',
+        columnLabel: 'TDD',
+        label: 'Build each ticket test-first',
+        nodeLabel: 'RED > GREEN',
         owner: 'AGENT',
         model: 'CHEAP MODEL',
-        description: 'Implement within the issue guardrails, spawn research subagents, gather application feedback with tools, write spec-aligned tests, and commit directly to the issue branch.',
-        evidence: 'commits + tests + feedback',
-        handoff: 'implementation diff',
+        illustration: 'test',
+        description: 'A fresh implementer subagent per ready ticket, in its own worktree off the integration branch. It builds with /tdd (red, green, refactor at pre-agreed seams), runs typecheck and single tests often, and the full suite before reporting done. Research subagents keep exploration out of its context.',
+        evidence: 'passing tests + commits',
+        handoff: 'green ticket branch',
         delegation: {
           lead: 'IMPLEMENTATION AGENT',
           agents: [
@@ -271,48 +277,48 @@ const workflows: WorkflowDefinition[] = [
       },
       {
         index: 2,
-        id: 'review',
-        lane: 'reviewer',
-        column: 3,
-        columnLabel: 'REVIEW',
-        label: 'Review the implementation',
-        nodeLabel: 'REVIEW',
-        owner: 'AGENT',
-        model: 'EXPENSIVE MODEL',
-        illustration: 'review',
-        description: 'Check the implementation against instructions and guardrails, verify that intent was not lost, and ensure unrelated application areas were not changed. Failures return to implementation.',
-        evidence: 'diff + review verdict',
-        handoff: 'passed review',
-      },
-      {
-        index: 3,
-        id: 'test',
-        lane: 'tester',
-        column: 4,
-        columnLabel: 'TEST',
-        label: 'Run deterministic tests',
-        nodeLabel: 'TEST',
-        owner: 'AGENT',
-        model: 'DETERMINISTIC',
-        illustration: 'test',
-        description: 'Run the declared tests and verify their raw results. Any failure returns the issue to the implementer for another implementation, review, and test iteration.',
-        evidence: 'test report + logs',
-        handoff: 'passed tests',
-      },
-      {
-        index: 4,
         id: 'merge',
         lane: 'merger',
-        column: 5,
+        column: 3,
         columnLabel: 'MERGE',
-        label: 'Integrate issue branches',
+        label: 'Merge into the integration branch',
         nodeLabel: 'MERGE',
         owner: 'AGENT',
         model: 'DIFF-ONLY',
         illustration: 'merge',
-        description: 'After all issue iterations pass, merge the issue branches into one feature branch and produce a detailed account of what was fixed using only the resulting diffs.',
-        evidence: 'feature branch + change report',
-        handoff: 'feature > evaluation',
+        description: 'A merger subagent merges each green ticket branch into the integration branch. If that unblocks new tickets, the frontier grows and more implementers start in parallel.',
+        evidence: 'integration branch',
+        handoff: 'all tickets merged',
+      },
+      {
+        index: 3,
+        id: 'review',
+        lane: 'reviewer',
+        column: 4,
+        columnLabel: 'REVIEW',
+        label: 'Review the integration branch',
+        nodeLabel: 'REVIEW',
+        owner: 'AGENT',
+        model: 'EXPENSIVE MODEL',
+        illustration: 'review',
+        description: 'Once all tickets are green and merged, review the whole diff on two axes: does it follow our coding standards, and does it do what the spec asked? The reviewer only sees working code. One fresh implementer fixes every finding.',
+        evidence: 'standards + spec verdict',
+        handoff: 'reviewed branch',
+      },
+      {
+        index: 4,
+        id: 'pr',
+        lane: 'planner',
+        column: 5,
+        columnLabel: 'PR',
+        label: 'Mark the PR ready',
+        nodeLabel: 'PR',
+        owner: 'AGENT',
+        model: 'ORCHESTRATOR',
+        description: 'The draft PR was opened after the first merge. Now it is marked ready, with a body that shows the change, before/after evidence, and the merge danger: one-way or two-way door, and the blast radius.',
+        evidence: 'PR with evidence',
+        handoff: 'PR > human evaluation',
+        aiOutput: '## Summary\nfault > stop > reject uncapped > resume batch\n## Evidence\nBefore: AXIS_FAULT_RECOVERY fails\nAfter: 3 / 3 tests pass\n## Merge Danger\nDoor: two-way / Blast radius: recovery sequence',
       },
     ],
   },
@@ -320,17 +326,18 @@ const workflows: WorkflowDefinition[] = [
     id: 'evaluation',
     number: '03',
     code: 'EVALUATION',
-    title: 'Evidence to PR decision',
+    title: 'PR to merge + retro',
     mode: 'HITL',
-    summary: 'Verify that tests preserve intent, optionally inspect the experience, then make the accountable PR decision.',
-    ownership: ['HUMAN INTENT CHECK', 'OPTIONAL FEEDBACK', 'HUMAN PR GATE'],
+    summary: 'Judge the PR evidence against intent, optionally inspect the experience, make the accountable merge decision, then improve the environment with /retro.',
+    ownership: ['HUMAN EVIDENCE CHECK', 'HUMAN PR GATE', 'AGENT RETRO'],
     loops: [],
     lanes: [
-      { id: 'human', kind: 'human', label: 'HUMAN', sublabel: 'intent + feedback + PR gate' },
+      { id: 'human', kind: 'human', label: 'HUMAN', sublabel: 'evidence + PR gate' },
+      { id: 'retro', kind: 'agent', label: 'AGENT', sublabel: 'retro / environment' },
     ],
     feedbackLoop: {
-      from: [0, 1],
-      label: 'ENHANCE THE WORKFLOW',
+      from: [3],
+      label: 'BETTER ENVIRONMENT FOR THE NEXT RUN',
     },
     stages: [
       {
@@ -338,13 +345,13 @@ const workflows: WorkflowDefinition[] = [
         id: 'intent-tests',
         lane: 'human',
         column: 1,
-        columnLabel: 'INTENT',
-        label: 'Validate tests against intent',
+        columnLabel: 'EVIDENCE',
+        label: 'Check the evidence against intent',
         nodeLabel: 'TEST INTENT',
         owner: 'HUMAN',
         model: 'HUMAN',
         illustration: 'coverage',
-        description: 'Review whether the deterministic tests actually preserve the original intent and prove the spec success criteria, rather than merely passing.',
+        description: 'Read the PR: do the before/after evidence and the tests actually prove the original intent and the spec success criteria, rather than merely passing? Is the merge danger acceptable?',
         evidence: 'intent coverage verdict',
         handoff: 'intent is intact',
       },
@@ -353,13 +360,13 @@ const workflows: WorkflowDefinition[] = [
         id: 'expectations',
         lane: 'human',
         column: 2,
-        columnLabel: 'EXPECTATIONS',
+        columnLabel: 'EXPERIENCE',
         label: 'Inspect the experience (optional)',
         nodeLabel: 'FEEDBACK',
         owner: 'HUMAN',
         model: 'OPTIONAL',
         illustration: 'physical',
-        description: 'Use feedback from the running system to judge whether the implementation behaves as expected and whether the workflow itself needs adjustment.',
+        description: 'Use feedback from the running system to judge whether the implementation behaves as expected.',
         evidence: 'experience feedback + gaps',
         handoff: 'expectations met',
       },
@@ -369,14 +376,30 @@ const workflows: WorkflowDefinition[] = [
         lane: 'human',
         column: 3,
         columnLabel: 'PR GATE',
-        label: 'Decide PR readiness',
-        nodeLabel: 'READY?',
+        label: 'Approve and merge',
+        nodeLabel: 'MERGE?',
         owner: 'HUMAN',
         model: 'HUMAN',
         illustration: 'pr',
-        description: 'Review the test report, human findings, and remaining gaps; then decide whether the feature is ready for a human-reviewed pull request or must iterate.',
-        evidence: 'test report + PR decision',
-        handoff: 'ready > PR',
+        description: 'The human is the accountable gate: approve and merge, or send findings back to implementation. A two-way door with a small blast radius can move faster than a one-way door.',
+        evidence: 'approval or findings',
+        handoff: 'merged > main',
+      },
+      {
+        index: 3,
+        id: 'retro',
+        lane: 'retro',
+        column: 4,
+        columnLabel: 'RETRO',
+        skill: '/retro',
+        label: 'Improve the environment',
+        nodeLabel: 'RETRO',
+        owner: 'AGENT',
+        model: 'RETRO',
+        description: 'Read the session and turn mistakes into a better environment: mechanical mistakes become deterministic checks (lint, pre-commit, CI), judgement calls become coding standards for the reviewer, slow searches become navigation pointers.',
+        evidence: 'ranked improvement candidates',
+        handoff: 'checks + standards > next run',
+        aiOutput: '1 CHECK: lint rule for direct writes to gProductionCount\n2 STANDARD: fault handling must retain counters\n3 NAVIGATION: AGENTS.md points to docs/adr/\n4 INFORMATION: tee ARsim logs to the agent',
       },
     ],
   },
@@ -392,7 +415,14 @@ const lanes = computed(() => activeWorkflow.value.lanes)
 const stages = computed(() => activeWorkflow.value.stages)
 const columnCount = computed(() => stages.value.length)
 const workflowContentHeight = computed(() => lanes.value.reduce((height, lane) => height + laneHeight + delegationHeightForLane(lane.id), 0))
-const workflowTrackHeight = computed(() => workflowContentHeight.value + (activeWorkflow.value.feedbackLoop ? feedbackGutter : 0))
+// Loops that touch the bottom lane bend below it, so the track needs room for them.
+const hasBottomLoop = computed(() => {
+  const bottomLaneId = lanes.value[lanes.value.length - 1]?.id
+  return activeWorkflow.value.loops.some(loop => loop.direction !== 'left-down'
+    && (stages.value[loop.from].lane === bottomLaneId || stages.value[loop.to].lane === bottomLaneId))
+})
+const trackGutter = computed(() => activeWorkflow.value.feedbackLoop ? feedbackGutter : hasBottomLoop.value ? loopGutter : 0)
+const workflowTrackHeight = computed(() => workflowContentHeight.value + trackGutter.value)
 const selectedStage = computed(() => stages.value[currentStageIndex.value] ?? stages.value[0])
 const loopDestinations = computed(() => activeWorkflow.value.loops.filter((loop, loopIndex, loops) => loops.findIndex(candidate => candidate.to === loop.to) === loopIndex))
 
@@ -667,10 +697,11 @@ function feedbackLoopIsActive() {
       >
         <span>{{ String(stage.index + 1).padStart(2, '0') }}</span>
         <small>{{ stage.columnLabel }}</small>
+        <em v-if="stage.skill">{{ stage.skill }}</em>
       </button>
     </div>
 
-    <div class="workflow-track-stack" :class="{ 'has-feedback': activeWorkflow.feedbackLoop }">
+    <div class="workflow-track-stack" :style="{ paddingBottom: `${trackGutter}px` }">
       <template v-for="lane in lanes" :key="lane.id">
         <div class="workflow-lane">
           <div class="lane-identity" :class="`is-${lane.kind}`">
@@ -852,7 +883,7 @@ function feedbackLoopIsActive() {
       >
         <header class="modal-head">
           <div>
-            <small>{{ activeWorkflow.code }} · STEP {{ String(selectedStage.index + 1).padStart(2, '0') }}{{ selectedStage.optional ? ' · OPTIONAL' : '' }}</small>
+            <small>{{ activeWorkflow.code }} · STEP {{ String(selectedStage.index + 1).padStart(2, '0') }}{{ selectedStage.optional ? ' · OPTIONAL' : '' }}{{ selectedStage.skill ? ` · ${selectedStage.skill}` : '' }}</small>
             <h2 :id="`workflow-detail-${activeWorkflow.id}-${selectedStage.id}`">{{ selectedStage.label }}</h2>
           </div>
           <button type="button" aria-label="Close step details" @click.stop="closeDetail">×</button>
@@ -956,27 +987,27 @@ function feedbackLoopIsActive() {
               <div class="review-head"><span>REVIEW GATE</span><b>ALL CHECKS PASS</b></div>
               <div class="review-verdict">
                 <span class="review-verdict-mark" aria-hidden="true">✓</span>
-                <div><small>VERDICT</small><b>READY TO TEST</b></div>
+                <div><small>VERDICT</small><b>READY FOR PR</b></div>
               </div>
               <ul class="review-checklist">
-                <li><i aria-hidden="true">✓</i><span>Intent preserved</span><b>PASS</b></li>
-                <li><i aria-hidden="true">✓</i><span>Guardrails intact</span><b>PASS</b></li>
+                <li><i aria-hidden="true">✓</i><span>Coding standards</span><b>PASS</b></li>
+                <li><i aria-hidden="true">✓</i><span>Spec intent preserved</span><b>PASS</b></li>
                 <li><i aria-hidden="true">✓</i><span>Unrelated areas untouched</span><b>PASS</b></li>
               </ul>
-              <div class="review-foot"><span>DIFF + INSTRUCTIONS</span><b>3 / 3 CHECKS</b></div>
+              <div class="review-foot"><span>INTEGRATION DIFF</span><b>3 / 3 CHECKS</b></div>
             </div>
             <div v-else-if="selectedStage.illustration === 'test'" class="modal-test-run" aria-label="Test run results">
-              <div class="test-run-head"><span>TEST RUN</span><b>DETERMINISTIC</b></div>
+              <div class="test-run-head"><span>TDD</span><b>RED &gt; GREEN &gt; REFACTOR</b></div>
               <div class="test-run-summary">
                 <div class="test-run-status is-failed">
                   <i aria-hidden="true">×</i>
-                  <span>BEFORE FIX</span>
+                  <span>RED</span>
                   <b>1 FAILED</b>
                 </div>
                 <span class="test-run-arrow" aria-hidden="true">→</span>
                 <div class="test-run-status is-passed">
                   <i aria-hidden="true">✓</i>
-                  <span>AFTER FIX</span>
+                  <span>GREEN</span>
                   <b>3 PASSED</b>
                 </div>
               </div>
@@ -1010,7 +1041,7 @@ function feedbackLoopIsActive() {
                   <text class="merge-graph-merge-label" x="50" y="152">MERGE</text>
                 </svg>
                 <div class="merge-result">
-                  <small>FINAL FEATURE BRANCH</small>
+                  <small>INTEGRATION BRANCH</small>
                   <b>feature/axis-recovery</b>
                   <span>MERGED + READY</span>
                 </div>
@@ -1078,7 +1109,7 @@ function feedbackLoopIsActive() {
               <i></i>
               <b>{{ selectedStage.nodeLabel }}</b>
             </div>
-            <figcaption>{{ selectedStage.prompt ? 'AI PROMPT' : selectedStage.illustration === 'coverage' ? 'TEST COVERAGE' : selectedStage.illustration === 'physical' ? 'PHYSICAL TEST / VALIDATION' : selectedStage.illustration === 'reasoning' ? 'AI REASONING' : selectedStage.illustration === 'review' ? 'IMPLEMENTATION REVIEW' : selectedStage.illustration === 'test' ? 'FUNCTIONAL + PHYSICAL VALIDATION' : selectedStage.illustration === 'merge' ? 'GIT MERGE' : selectedStage.illustration === 'pr' ? 'PULL REQUEST GATE' : selectedStage.aiOutput ? 'AI OUTPUT' : selectedStage.spec ? 'SPEC PREVIEW' : selectedStage.kanban ? 'TICKET KANBAN' : selectedStage.signoff ? 'TICKET SIGN-OFF' : selectedStage.delegation ? 'SUBAGENT DELEGATION' : 'ILLUSTRATION / SCREENSHOT' }}</figcaption>
+            <figcaption>{{ selectedStage.prompt ? 'AI PROMPT' : selectedStage.illustration === 'coverage' ? 'TEST COVERAGE' : selectedStage.illustration === 'physical' ? 'PHYSICAL TEST / VALIDATION' : selectedStage.illustration === 'reasoning' ? 'AI REASONING' : selectedStage.illustration === 'review' ? 'IMPLEMENTATION REVIEW' : selectedStage.illustration === 'test' ? 'TEST-DRIVEN DEVELOPMENT' : selectedStage.illustration === 'merge' ? 'GIT MERGE' : selectedStage.illustration === 'pr' ? 'PULL REQUEST GATE' : selectedStage.aiOutput ? 'AI OUTPUT' : selectedStage.spec ? 'SPEC PREVIEW' : selectedStage.kanban ? 'TICKET KANBAN' : selectedStage.signoff ? 'TICKET SIGN-OFF' : selectedStage.delegation ? 'SUBAGENT DELEGATION' : 'ILLUSTRATION / SCREENSHOT' }}</figcaption>
           </figure>
         </div>
       </article>
@@ -1274,6 +1305,18 @@ function feedbackLoopIsActive() {
   white-space: nowrap;
 }
 
+.workflow-columns em {
+  display: block;
+  max-width: 100%;
+  margin-top: 3px;
+  overflow: hidden;
+  color: #a38ad5;
+  font: 600 9px/1.1 'IBM Plex Mono', monospace;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .workflow-columns > button.is-current span,
 .workflow-columns > button.is-current small {
   color: var(--workflow-highlight);
@@ -1286,10 +1329,6 @@ function feedbackLoopIsActive() {
     linear-gradient(0deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
     var(--workflow-bg);
   background-size: 100% var(--lane-size), auto;
-}
-
-.workflow-track-stack.has-feedback {
-  padding-bottom: 64px;
 }
 
 .workflow-lane {

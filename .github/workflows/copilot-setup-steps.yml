@@ -1,0 +1,89 @@
+# Environment for the Implementer task of the software factory. Copilot cloud agent
+# runs these steps on BUILDSERVER before it starts working on a Ready ticket.
+# Only steps, permissions, runs-on, services, snapshot and timeout-minutes are honoured,
+# and the job must be called `copilot-setup-steps`.
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+  copilot-setup-steps:
+    runs-on: [self-hosted, brdk-public]
+    timeout-minutes: 59
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      # The as-skills plugin (structured-text, as-physical-config, ...) comes from a private
+      # repo, so it is kept on the runner and copied in here instead of being committed to
+      # this public repo. .git/info/exclude keeps the copies out of every commit.
+      - name: Provide private as-skills to the agent
+        shell: pwsh
+        run: |
+          $source = 'C:\AgentSkills'
+          $target = Join-Path $env:GITHUB_WORKSPACE '.agents\skills'
+          $exclude = Join-Path $env:GITHUB_WORKSPACE '.git\info\exclude'
+
+          if (-not (Test-Path $source)) {
+            Write-Host "::warning::$source not found on $env:COMPUTERNAME; the agent runs without the as-skills plugin."
+            exit 0
+          }
+
+          $copied = @()
+          $skillDirs = Get-ChildItem $source -Recurse -Depth 2 -Filter SKILL.md -File | ForEach-Object { $_.Directory }
+          foreach ($dir in $skillDirs) {
+            $dest = Join-Path $target $dir.Name
+            if (Test-Path $dest) {
+              Write-Host "Keeping the repository's own skill '$($dir.Name)'."
+              continue
+            }
+            Copy-Item -Path $dir.FullName -Destination $dest -Recurse
+            Add-Content -Path $exclude -Value "/.agents/skills/$($dir.Name)/"
+            $copied += $dir.Name
+          }
+
+          if ($copied.Count -eq 0) {
+            Write-Host "::warning::No skills found below $source."
+          } else {
+            Write-Host "Provided $($copied.Count) as-skills: $($copied -join ', ')"
+          }
+
+      - name: Report the toolchain on the runner
+        shell: pwsh
+        working-directory: DevOps/DevOpsDemo
+        run: |
+          Write-Host "Runner: $env:COMPUTERNAME as $(whoami)"
+          Write-Host "PowerShell: $($PSVersionTable.PSVersion)"
+          git --version
+          if (Test-Path .\as.exe) { Write-Host 'as.exe: found in DevOps/DevOpsDemo' } else { Write-Host '::warning::as.exe not found in DevOps/DevOpsDemo' }
+          $python = Get-Command python -ErrorAction SilentlyContinue
+          if ($python) { python --version } else { Write-Host 'python: not on PATH (the pytest mirror cannot run here; use tests/run-integration-tests.ps1)' }
+
+      # Copilot's own Initialize step runs `shell: bash` with jq before any step above,
+      # so both must be on the runner service's PATH (they are on GitHub's Windows images).
+      # Kept last: a failing setup step makes Copilot skip the remaining ones.
+      - name: Check Copilot runtime prerequisites (bash, jq)
+        shell: pwsh
+        run: |
+          $missing = @()
+          foreach ($tool in 'bash', 'jq') {
+            $cmd = Get-Command $tool -ErrorAction SilentlyContinue
+            if ($cmd) { Write-Host "${tool}: $($cmd.Source)" } else { $missing += $tool }
+          }
+          if ($missing.Count -gt 0) {
+            $candidates = @(
+              'C:\Program Files\Git\bin\bash.exe',
+              'C:\Program Files\Git\usr\bin\jq.exe'
+            ) + (Get-ChildItem 'C:\Program Files\Git', 'C:\ProgramData\chocolatey\bin', "$env:LOCALAPPDATA\Microsoft\WinGet\Links" -Recurse -Depth 3 -Include jq*.exe, bash.exe -ErrorAction SilentlyContinue | ForEach-Object FullName)
+            $candidates | Sort-Object -Unique | ForEach-Object { if (Test-Path $_) { Write-Host "found on disk: $_" } }
+            Write-Host "Runner PATH: $env:PATH"
+            Write-Host "::error::$($missing -join ' and ') not on the runner's PATH; Copilot cloud agent fails in Initialize ('bash: command not found'). Add them to the PATH of the runner service on $env:COMPUTERNAME and restart the service."
+            exit 1
+          }
