@@ -79,7 +79,7 @@ const showGate = computed(() => $clicks.value >= 3)
       <div class="factory-card-head"><span>01</span><mdi-account-edit-outline /></div>
       <small>HUMAN · INBOX</small>
       <b>ISSUE</b>
-      <p>Describe the need. Label it <code>agent-ready</code>.</p>
+      <p>Describe the need. Label it <code>ready-for-agent</code>.</p>
     </div>
 
     <div class="reveal" :class="{ 'is-hidden': !showHall }">
@@ -116,7 +116,6 @@ const showGate = computed(() => $clicks.value >= 3)
         <div class="factory-card-head"><span>06</span><mdi-source-pull /></div>
         <small>OUTPUT</small>
         <b>PULL REQUEST</b>
-        <div class="factory-evidence"><i>diff</i><i>tests</i><i>logbook</i></div>
       </div>
       <div class="factory-gate-decision">
         <div class="factory-card-head"><span>07</span><mdi-account-check-outline /></div>
