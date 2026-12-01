@@ -17,6 +17,9 @@ import {
 const { $clicks } = useSlideContext()
 const clicks = computed(() => Math.max(0, $clicks.value ?? 0))
 
+// Slide order differs from the navigator lenses: vertical slices close the argument.
+const pillars = (['shift', 'smart', 'slices'] as const).map(id => issues.find(issue => issue.id === id)!)
+
 const maxCost = Math.max(...costLadder.map(stage => stage.cost))
 const validatedStages = 4
 
@@ -29,6 +32,9 @@ const horizontal = [
   { id: 'test', label: 'TEST', from: 84, to: 100 },
 ]
 
+// Short row labels match the gantt above and leave room for single-line cells.
+const shortLayer: Record<string, string> = { hmi: 'HMI', plc: 'PLC', io: 'I/O', hw: 'HW', test: 'TEST' }
+
 function state(index: number) {
   return {
     'is-hidden': clicks.value <= index,
@@ -38,126 +44,137 @@ function state(index: number) {
 </script>
 
 <template>
-  <section class="skill-problems" aria-label="Three pillars the workflow stands on">
-    <article
-      v-for="(issue, index) in issues"
-      :key="issue.id"
-      class="sp-card"
-      :class="[`is-${issue.id}`, state(index)]"
-    >
-      <header class="sp-head">
-        <span class="sp-number">0{{ index + 1 }}</span>
-        <span class="sp-icon" aria-hidden="true">
-          <mdi-arrow-left-bold-outline v-if="issue.id === 'shift'" />
-          <mdi-view-column-outline v-else-if="issue.id === 'slices'" />
-          <mdi-brain v-else />
-        </span>
-        <span class="sp-label"><b>{{ issue.label }}</b><small>{{ issue.short }}</small></span>
-      </header>
-
-      <h2 class="sp-headline">{{ issue.headline }}</h2>
-      <p class="sp-lead">{{ issueLeads[issue.id] }}</p>
-
-      <div class="sp-visual">
-        <!-- SHIFT LEFT: cost of change -->
-        <template v-if="issue.id === 'shift'">
-          <span class="sp-visual-label">COST TO FIX ONE MISUNDERSTANDING</span>
-          <div class="sp-ladder">
-            <div
-              v-for="(stage, stageIndex) in costLadder"
-              :key="stage.label"
-              class="sp-step"
-              :class="{ 'is-now': stageIndex < validatedStages, 'is-before': stage.label === 'COMMISSIONING' }"
-            >
-              <span class="sp-step-mark">
-                <mdi-check-circle v-if="stageIndex < validatedStages" />
-                <mdi-close-circle v-else-if="stage.label === 'COMMISSIONING'" />
-              </span>
-              <em v-if="stageIndex === 0">≈ 1 question</em>
-              <em v-else-if="stage.label === 'COMMISSIONING'">≈ 1 site visit</em>
-              <i :style="{ height: `${(stage.cost / maxCost) * 118 + 4}px` }"></i>
-              <b>{{ stage.short }}</b>
-            </div>
-          </div>
-          <div class="sp-legend">
-            <span class="is-now"><mdi-check-circle /> we validate here now</span>
-            <span class="is-before"><mdi-close-circle /> where we used to find it</span>
-          </div>
-        </template>
-
-        <!-- VERTICAL SLICES: horizontal plan vs vertical tickets -->
-        <template v-else-if="issue.id === 'slices'">
-          <span class="sp-visual-label">HORIZONTAL · LAYER BY LAYER</span>
-          <div class="sp-gantt">
-            <div v-for="bar in horizontal" :key="bar.id" class="sp-gantt-row">
-              <b>{{ bar.label }}</b>
-              <span class="sp-gantt-track">
-                <i :class="{ 'is-hw': bar.id === 'hw' }" :style="{ left: `${bar.from}%`, width: `${bar.to - bar.from}%` }"></i>
-              </span>
-            </div>
-            <span class="sp-gantt-first"><mdi-close-circle /> first run at FAT</span>
-          </div>
-
-          <span class="sp-visual-label">VERTICAL · TICKET BY TICKET</span>
-          <div class="sp-slices">
-            <span class="sp-slices-corner"></span>
-            <span v-for="ticket in sliceTickets" :key="ticket.id" class="sp-slices-ticket">{{ ticket.id }}</span>
-            <template v-for="layer in sliceLayers" :key="layer.id">
-              <span class="sp-slices-layer" :class="{ 'is-hw': layer.id === 'hw' }">{{ layer.label }}</span>
-              <span
-                v-for="ticket in sliceTickets"
-                :key="`${ticket.id}-${layer.id}`"
-                class="sp-slices-cell"
-                :class="{ 'is-hw': layer.id === 'hw' }"
-              >{{ ticket.cells[layer.id] }}</span>
-            </template>
-            <span class="sp-slices-corner"></span>
-            <span v-for="ticket in sliceTickets" :key="`${ticket.id}-runs`" class="sp-slices-runs"><mdi-check-circle /> runs day 1</span>
-          </div>
-        </template>
-
-        <!-- SMART ZONE: context per window -->
-        <template v-else>
-          <span class="sp-visual-label">ONE CONTEXT WINDOW</span>
-          <div class="sp-window">
-            <span class="sp-window-smart" :style="{ width: `${SMART_ZONE_LIMIT}%` }">SMART ZONE · sharp</span>
-            <span class="sp-window-dumb">DUMB ZONE · sloppy</span>
-            <em :style="{ left: `${SMART_ZONE_LIMIT}%` }">~125K</em>
-          </div>
-
-          <span class="sp-visual-label">CONTEXT USED PER WINDOW</span>
-          <div class="sp-zones">
-            <div
-              v-for="bar in zoneBars"
-              :key="bar.label"
-              class="sp-zone-row"
-              :class="{ 'is-over': bar.value > SMART_ZONE_LIMIT }"
-            >
-              <b>{{ bar.label }}</b>
-              <span class="sp-zone-track"><i :style="{ width: `${bar.value}%` }"></i><em :style="{ left: `${SMART_ZONE_LIMIT}%` }"></em></span>
-              <small>{{ bar.value }}%</small>
-            </div>
-          </div>
-        </template>
-      </div>
-
-      <div class="sp-answer">
-        <div class="sp-answer-head">
-          <span class="sp-answer-label">HOW THE WORKFLOW DOES IT</span>
-          <span class="sp-fixes">
-            <small>FIXES</small>
-            <i v-for="id in pillarProblems[issue.id]" :key="id" :title="problemById[id].title">{{ id }}</i>
+  <div class="skill-problems">
+    <section class="sp-grid" aria-label="Three pillars the workflow stands on">
+      <article
+        v-for="(issue, index) in pillars"
+        :key="issue.id"
+        class="sp-card"
+        :class="[`is-${issue.id}`, state(index)]"
+      >
+        <header class="sp-head">
+          <span class="sp-number">0{{ index + 1 }}</span>
+          <span class="sp-icon" aria-hidden="true">
+            <mdi-arrow-left-bold-outline v-if="issue.id === 'shift'" />
+            <mdi-view-column-outline v-else-if="issue.id === 'slices'" />
+            <mdi-brain v-else />
           </span>
+          <span class="sp-label"><b>{{ issue.label }}</b><small>{{ issue.short }}</small></span>
+        </header>
+
+        <h2 class="sp-headline">{{ issue.headline }}</h2>
+        <p class="sp-lead">{{ issueLeads[issue.id] }}</p>
+
+        <div class="sp-visual">
+          <!-- SHIFT LEFT: cost of change -->
+          <template v-if="issue.id === 'shift'">
+            <span class="sp-visual-label">COST TO FIX ONE MISUNDERSTANDING</span>
+            <div class="sp-ladder">
+              <div
+                v-for="(stage, stageIndex) in costLadder"
+                :key="stage.label"
+                class="sp-step"
+                :class="{ 'is-now': stageIndex < validatedStages, 'is-before': stage.label === 'COMMISSIONING' }"
+              >
+                <span class="sp-step-mark">
+                  <mdi-check-circle v-if="stageIndex < validatedStages" />
+                  <mdi-close-circle v-else-if="stage.label === 'COMMISSIONING'" />
+                </span>
+                <em v-if="stageIndex === 0">≈ 1 question</em>
+                <em v-else-if="stage.label === 'COMMISSIONING'">≈ 1 site visit</em>
+                <i :style="{ height: `${(stage.cost / maxCost) * 118 + 4}px` }"></i>
+                <b>{{ stage.short }}</b>
+              </div>
+            </div>
+            <div class="sp-legend">
+              <span class="is-now"><mdi-check-circle /> we validate here now</span>
+              <span class="is-before"><mdi-close-circle /> where we used to find it</span>
+            </div>
+          </template>
+
+          <!-- VERTICAL SLICES: horizontal plan vs vertical tickets -->
+          <template v-else-if="issue.id === 'slices'">
+            <span class="sp-visual-label">HORIZONTAL · LAYER BY LAYER</span>
+            <div class="sp-gantt">
+              <div v-for="bar in horizontal" :key="bar.id" class="sp-gantt-row">
+                <b>{{ bar.label }}</b>
+                <span class="sp-gantt-track">
+                  <i :class="{ 'is-hw': bar.id === 'hw' }" :style="{ left: `${bar.from}%`, width: `${bar.to - bar.from}%` }"></i>
+                </span>
+              </div>
+              <span class="sp-gantt-first"><mdi-close-circle /> first run at FAT</span>
+            </div>
+
+            <span class="sp-visual-label">VERTICAL · TICKET BY TICKET</span>
+            <div class="sp-slices">
+              <span class="sp-slices-corner"></span>
+              <span v-for="ticket in sliceTickets" :key="ticket.id" class="sp-slices-ticket">{{ ticket.id }}</span>
+              <template v-for="layer in sliceLayers" :key="layer.id">
+                <span class="sp-slices-layer" :class="{ 'is-hw': layer.id === 'hw' }">{{ shortLayer[layer.id] ?? layer.label }}</span>
+                <span
+                  v-for="ticket in sliceTickets"
+                  :key="`${ticket.id}-${layer.id}`"
+                  class="sp-slices-cell"
+                  :class="{ 'is-hw': layer.id === 'hw' }"
+                >{{ ticket.cells[layer.id] }}</span>
+              </template>
+              <span class="sp-slices-corner"></span>
+              <span v-for="ticket in sliceTickets" :key="`${ticket.id}-runs`" class="sp-slices-runs"><mdi-check-circle /> runs day 1</span>
+            </div>
+          </template>
+
+          <!-- SMART ZONE: context per window -->
+          <template v-else>
+            <span class="sp-visual-label">ONE CONTEXT WINDOW</span>
+            <div class="sp-window">
+              <span class="sp-window-smart" :style="{ width: `${SMART_ZONE_LIMIT}%` }">SMART ZONE · sharp</span>
+              <span class="sp-window-dumb">DUMB ZONE · sloppy</span>
+              <em :style="{ left: `${SMART_ZONE_LIMIT}%` }">~125K</em>
+            </div>
+
+            <span class="sp-visual-label">CONTEXT USED PER WINDOW</span>
+            <div class="sp-zones">
+              <div
+                v-for="bar in zoneBars"
+                :key="bar.label"
+                class="sp-zone-row"
+                :class="{ 'is-over': bar.value > SMART_ZONE_LIMIT }"
+              >
+                <b>{{ bar.label }}</b>
+                <span class="sp-zone-track"><i :style="{ width: `${bar.value}%` }"></i><em :style="{ left: `${SMART_ZONE_LIMIT}%` }"></em></span>
+                <small>{{ bar.value }}%</small>
+              </div>
+            </div>
+          </template>
         </div>
-        <ul>
-          <li v-for="point in issue.points" :key="point">{{ point }}</li>
-        </ul>
-        <div class="sp-skills">
-          <span v-for="skill in issueSkills[issue.id]" :key="skill">{{ skill }}</span>
+
+        <div class="sp-answer">
+          <div class="sp-answer-head">
+            <span class="sp-answer-label">HOW THE WORKFLOW DOES IT</span>
+            <span class="sp-fixes">
+              <small>FIXES</small>
+              <i v-for="id in pillarProblems[issue.id]" :key="id" :title="problemById[id].title">{{ id }}</i>
+            </span>
+          </div>
+          <ul>
+            <li v-for="point in issue.points" :key="point">{{ point }}</li>
+          </ul>
+          <div class="sp-skills">
+            <span v-for="skill in issueSkills[issue.id]" :key="skill">{{ skill }}</span>
+          </div>
         </div>
-      </div>
-    </article>
-  </section>
+      </article>
+    </section>
+
+    <div class="sp-foundation" aria-label="Common foundation">
+      <span>THE FOUNDATION</span>
+      <b><mdi-check-circle /> Predictable output</b>
+      <i></i>
+      <b><mdi-check-circle /> Easy validation</b>
+      <i></i>
+      <b><mdi-check-circle /> Fast deployment</b>
+    </div>
+  </div>
 </template>
 
 <style scoped>
@@ -169,15 +186,23 @@ function state(index: number) {
   --sp-smart: #ff6fb5;
   --sp-ok: #58b77a;
   --sp-bad: #e0675a;
-  display: grid;
+  display: flex;
   width: 100%;
   height: 590px;
   margin-top: 10px;
+  flex-direction: column;
+  gap: 12px;
+  color: #e7ecee;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.sp-grid {
+  display: grid;
+  min-height: 0;
+  flex: 1;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: minmax(0, 1fr);
   gap: 18px;
-  color: #e7ecee;
-  font-family: 'IBM Plex Sans', sans-serif;
 }
 
 .sp-card {
@@ -397,7 +422,7 @@ function state(index: number) {
 
 .sp-gantt-track {
   position: relative;
-  height: 8px;
+  height: 6px;
   background: rgba(255, 255, 255, 0.04);
 }
 
@@ -413,7 +438,7 @@ function state(index: number) {
 .sp-gantt-first {
   position: absolute;
   top: -1px;
-  left: 40px;
+  right: 0;
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -424,7 +449,7 @@ function state(index: number) {
 .sp-slices {
   display: grid;
   flex: 1;
-  grid-template-columns: 58px repeat(3, minmax(0, 1fr));
+  grid-template-columns: 30px repeat(3, minmax(0, 1fr));
   grid-auto-rows: minmax(0, auto);
   gap: 3px;
 }
@@ -450,14 +475,15 @@ function state(index: number) {
 .sp-slices-cell {
   display: flex;
   align-items: center;
-  min-height: 21px;
-  padding: 2px 5px;
+  min-height: 16px;
+  padding: 1px 3px;
   border-right: 1px solid rgba(242, 208, 76, 0.4);
   border-left: 1px solid rgba(242, 208, 76, 0.4);
   background: rgba(242, 208, 76, 0.05);
   color: #d4dadd;
-  font-size: 9.5px;
-  line-height: 1.1;
+  font-size: 8.5px;
+  line-height: 1.05;
+  white-space: nowrap;
 }
 
 .sp-slices-cell.is-hw { color: #ffcf9e; background: rgba(255, 122, 0, 0.1); }
@@ -603,4 +629,40 @@ function state(index: number) {
   background: rgba(255, 122, 0, 0.08);
   font: 600 10px/1.1 'IBM Plex Mono', monospace;
 }
+
+.sp-foundation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 7px 16px;
+  border: 1px solid rgba(88, 183, 122, 0.5);
+  border-top: 3px solid var(--sp-ok);
+  background: rgba(88, 183, 122, 0.1);
+}
+
+.sp-foundation span {
+  margin-right: auto;
+  color: var(--sp-muted);
+  font: 600 9.5px/1 'IBM Plex Mono', monospace;
+  letter-spacing: 0.08em;
+}
+
+.sp-foundation b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8fe0aa;
+  font: 700 22px/1 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+}
+
+.sp-foundation i {
+  width: 1px;
+  height: 18px;
+  background: rgba(88, 183, 122, 0.5);
+}
+
+.sp-foundation span + b { margin-left: 0; }
+.sp-foundation b:last-child { margin-right: auto; }
 </style>

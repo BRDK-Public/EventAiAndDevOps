@@ -71,7 +71,7 @@ const steps = [
     status: 'TESTING',
     category: 'runtime',
     label: 'BUILD & TRANSFER',
-    command: 'as build & transer',
+    command: 'as build & transfer',
     detail: 'target + diagnostics',
     output: '0 errors · 5 warnings',
   },
