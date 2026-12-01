@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import shutil
+import subprocess
 import time
+import urllib.request
 
 from ascli import AsCli, AsCliResult, as_int, collect_log_entries
 
@@ -17,6 +21,9 @@ CONVEYOR_TASK = "EM_Conveyo"
 MODULE_TASKS = (ROOT_MODULE, CONVEYOR_TASK, "EM_Filler", "EM_Capper")
 AR_SIM_TIMEOUT_SECONDS = 45
 PLC_CONNECT_ATTEMPTS = 3
+HMI_URL = "http://127.0.0.1:81"
+SDM_NAVIGATION_BUTTON = "#HD_LS1_contentNavigation_NavigationSDM"
+SDM_WEBVIEWER_FRAME = "#HD_LS1_contentSDM_WebViewerSDM iframe"
 
 
 def test_01_start_pvi_manager(as_cli: AsCli):
@@ -204,8 +211,52 @@ def test_15_100_bottle_batch_survives_conveyor_axis_fault_and_recovery(as_cli: A
     wait_for_all_modules_in_state(as_cli, STATE_STOPPED)
 
 
-def test_16_runtime_logbook_has_no_errors_after_all_tests(as_cli: AsCli):
+def test_16_hmi_sdm_page_opens_from_navigation(as_cli: AsCli):
+    with urllib.request.urlopen("http://127.0.0.1/sdm/", timeout=30) as response:
+        assert response.status == 200, f"SDM did not answer on http://127.0.0.1/sdm/ (status {response.status})"
+
+    assert shutil.which("playwright-cli"), "playwright-cli is not on PATH"
+    session = "-s=sdm-check"
+    try:
+        playwright_cli(session, "open", HMI_URL, "--browser=chrome")
+        as_cli.wait_until(
+            "the SDM navigation button in the HMI",
+            lambda: re.search(
+                r"\btrue\b",
+                playwright_cli(session, "eval", f"() => !!document.querySelector('{SDM_NAVIGATION_BUTTON}')"),
+            ),
+            timeout=60,
+            interval=1.0,
+        )
+        playwright_cli(session, "click", SDM_NAVIGATION_BUTTON)
+        as_cli.wait_until(
+            "the SDM WebViewer to load the SDM",
+            lambda: re.search(
+                r"https?://[^\s\"']+/sdm",
+                playwright_cli(
+                    session, "eval", f"() => (document.querySelector('{SDM_WEBVIEWER_FRAME}') || {{}}).src || 'none'"
+                ),
+            ),
+            timeout=30,
+            interval=1.0,
+        )
+    finally:
+        subprocess.run([playwright_cli_path(), session, "close"], capture_output=True, text=True, check=False)
+
+
+def test_17_runtime_logbook_has_no_errors_after_all_tests(as_cli: AsCli):
     assert_no_runtime_errors(as_cli, "Runtime logbook contains error entries after all tests")
+
+
+def playwright_cli_path() -> str:
+    return shutil.which("playwright-cli") or "playwright-cli"
+
+
+def playwright_cli(*args: str) -> str:
+    result = subprocess.run([playwright_cli_path(), *args], capture_output=True, text=True, timeout=120, check=False)
+    output = f"{result.stdout}\n{result.stderr}"
+    assert result.returncode == 0, f"playwright-cli {' '.join(args)} failed: {output}"
+    return output
 
 
 def write_main(as_cli: AsCli, variable_name: str, value: bool) -> None:
