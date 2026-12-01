@@ -65,6 +65,8 @@ jobs:
           if (Test-Path .\as.exe) { Write-Host 'as.exe: found in DevOps/DevOpsDemo' } else { Write-Host '::warning::as.exe not found in DevOps/DevOpsDemo' }
           $python = Get-Command python -ErrorAction SilentlyContinue
           if ($python) { python --version } else { Write-Host 'python: not on PATH (the pytest mirror cannot run here; use tests/run-integration-tests.ps1)' }
+          $playwright = Get-Command playwright-cli -ErrorAction SilentlyContinue
+          if ($playwright) { Write-Host "playwright-cli: $(playwright-cli --version)" } else { Write-Host '::warning::playwright-cli not on PATH; the HMI check cannot run (see AGENTS.md).' }
 
       # Copilot's own Initialize step runs `shell: bash` with jq before any step above,
       # so both must be on the runner service's PATH (they are on GitHub's Windows images).

@@ -2,6 +2,7 @@
 # Automation Studio project in ARsim and runs the Test-Steps the pull request adds,
 # independently of whatever the Implementer task reported. The full end-to-end suite
 # is left to the CI/CD pipeline (build-test-release.yml) to keep the factory fast.
+# It also posts the HMI check screenshots the Implementer task left on BUILDSERVER.
 name: Automated Check
 
 on:
@@ -20,11 +21,73 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The Implementer task leaves HMI check screenshots in C:\factory-evidence\<branch> on
+  # BUILDSERVER (it cannot upload them itself). Store them on the factory-evidence branch and
+  # show them on the PR and its linked issues. Runs no code from the pull request.
+  publish-hmi-evidence:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, brdk-public]
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Post the Implementer's HMI screenshots
+        shell: pwsh
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.head_ref }}
+          PR: ${{ github.event.pull_request.number }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          $src = Join-Path 'C:\factory-evidence' ($env:BRANCH -replace '[\\/]', '-')
+          $shots = @(Get-ChildItem $src -Filter *.png -ErrorAction SilentlyContinue | Sort-Object Name)
+          if ($shots.Count -eq 0) { Write-Host "No HMI screenshots in $src."; exit 0 }
+
+          $api = "https://api.github.com/repos/$env:REPO"
+          $headers = @{ Authorization = "Bearer $env:TOKEN"; Accept = 'application/vnd.github+json' }
+          function Invoke-GitHub($Method, $Uri, $Body) {
+            $json = [Text.Encoding]::UTF8.GetBytes(($Body | ConvertTo-Json -Depth 5))
+            Invoke-RestMethod -Method $Method $Uri -Headers $headers -Body $json -ContentType 'application/json; charset=utf-8'
+          }
+          $markdown = foreach ($shot in $shots) {
+            $path = "pr-$env:PR/$env:RUN_ID/$($shot.Name)"
+            Invoke-GitHub Put "$api/contents/$path" @{
+              message = "evidence: HMI screenshot $($shot.Name) for PR #$env:PR"
+              branch  = 'factory-evidence'
+              content = [Convert]::ToBase64String([IO.File]::ReadAllBytes($shot.FullName))
+            } | Out-Null
+            "**$($shot.Name)**`n`n![$($shot.Name)](https://raw.githubusercontent.com/$env:REPO/factory-evidence/$path)`n"
+          }
+
+          $owner, $name = $env:REPO -split '/'
+          $linked = (Invoke-GitHub Post 'https://api.github.com/graphql' @{
+            query = 'query($o:String!,$n:String!,$pr:Int!){repository(owner:$o,name:$n){pullRequest(number:$pr){closingIssuesReferences(first:10){nodes{number}}}}}'
+            variables = @{ o = $owner; n = $name; pr = [int]$env:PR }
+          }).data.repository.pullRequest.closingIssuesReferences.nodes.number
+
+          $comment = @{ body = "### 🖼️ HMI check`nScreenshots the Implementer task took with playwright-cli of the running HMI in ARsim (PR #$env:PR, branch ``$env:BRANCH``).`n`n" + ($markdown -join "`n") }
+          foreach ($number in @([int]$env:PR) + @($linked | Where-Object { $_ })) {
+            Invoke-GitHub Post "$api/issues/$number/comments" $comment | Out-Null
+            Write-Host "Posted $($shots.Count) screenshot(s) to #$number."
+          }
+
+          # Post each set once: later runs on this PR skip it.
+          $done = Join-Path 'C:\factory-evidence\_published' "$(Split-Path $src -Leaf)-$env:RUN_ID"
+          New-Item -ItemType Directory -Force (Split-Path $done) | Out-Null
+          Move-Item $src $done
+
   build-and-simulate:
+    needs: publish-hmi-evidence
     # Never run code from forks on the self-hosted runner: this repo is public.
     if: >-
+      !cancelled() && (
       github.event_name == 'workflow_dispatch' ||
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, brdk-public]
     timeout-minutes: 45
 

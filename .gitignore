@@ -5,3 +5,4 @@ Diagnosis/
 *.isopen
 /.playwright-mcp
 /*.png
+.playwright-cli/

@@ -234,10 +234,22 @@ the PR instead of asking.
 - **Loop: build only.** From `DevOps/DevOpsDemo/`, compile with exactly this command:
   `Remove-Item Env:NoDefaultCurrentDirectoryInExePath -ErrorAction SilentlyContinue; .\as.exe build`.
   Your shell sets that variable, which breaks the mappView widget build ("operable program or batch
-  file" and a missing `buildReport.json`). Do **not** start
-  ARsim and do **not** run `run-integration-tests.ps1`: the Automated check runs your new Test-Steps
+  file" and a missing `buildReport.json`). Do **not** run `run-integration-tests.ps1` and do not
+  start ARsim except for the HMI check below: the Automated check runs your new Test-Steps
   on the PR, and the full suite runs in the CI/CD pipeline. Do **at most 3** builds. When the build
   has 0 errors, or after the third failed build, stop changing code and open the PR.
+- **HMI check.** Only when the ticket changes the mapp View HMI and the build has 0 errors, confirm
+  the change in the running HMI once, from `DevOps/DevOpsDemo/`:
+  1. `.\tests\hmi-sim.ps1 start` builds the simulation, starts ARsim, waits for the HMI on
+     `http://127.0.0.1:81` and prints the HMI evidence folder (`C:\factory-evidence\<branch>`).
+  2. Use the `playwright-cli` command (run `playwright-cli --help` for usage):
+     `playwright-cli open http://127.0.0.1:81 --browser=chrome`, then `snapshot` and
+     `click <ref>` to reach the changed page. Check the change is visible, then
+     `screenshot --filename=<evidence folder>\<nn>-<page>.png` for each changed page.
+  3. `playwright-cli close`, then **always** `.\tests\hmi-sim.ps1 stop`, even after a failure.
+
+  Never commit screenshots; the Automated check posts them to the PR and the issue. Use one
+  attempt only: if the HMI check fails, record why under Evidence and open the PR anyway.
 - **Pull request.** Always end with a draft PR into `main` whose body contains `Closes #<issue>`
   and this Evidence block, filled from the last build:
 
@@ -247,6 +259,7 @@ the PR instead of asking.
   - Builds used: <n>/3
   - Build: <as build result line, e.g. "0 errors, 27 warnings">
   - New Test-Steps: <names, or none (HMI-only)>; verified by the Automated check on this PR
+  - HMI check: <what you saw on which page, and the screenshot file names, or not applicable>
   - Assumptions and missing skills: <list, or none>
   ```
 
