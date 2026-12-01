@@ -54,6 +54,15 @@ $abortedState = 9
 $stateTimeoutSeconds = 10.0
 $simpleProbeCycles = 25
 $moduleTasks = @('Main', 'EM_Conveyo', 'EM_Filler', 'EM_Capper')
+# Names from the BrdkPackML state enum (Logical/Libraries/BrdkPackML/BrdkPackML.typ)
+$stateNames = @{
+    0 = 'STATE_UNDEFINED'; 1 = 'STATE_CLEARING'; 2 = 'STATE_STOPPED'; 3 = 'STATE_STARTING'
+    4 = 'STATE_IDLE'; 5 = 'STATE_SUSPENDED'; 6 = 'STATE_EXECUTE'; 7 = 'STATE_STOPPING'
+    8 = 'STATE_ABORTING'; 9 = 'STATE_ABORTED'; 10 = 'STATE_HOLDING'; 11 = 'STATE_HELD'
+    12 = 'STATE_UNHOLDING'; 13 = 'STATE_SUSPENDING'; 14 = 'STATE_UNSUSPENDING'; 15 = 'STATE_RESETTING'
+    16 = 'STATE_COMPLETING'; 17 = 'STATE_COMPLETED'; 30 = 'STATE_DEACTIVATING'; 31 = 'STATE_DEACTIVATED'
+    32 = 'STATE_ACTIVATING'
+}
 # ----------------------------------------------------------
 
 $script:results = New-Object System.Collections.Generic.List[object]
@@ -61,6 +70,8 @@ $script:filterSteps = $PSBoundParameters.ContainsKey('Only')
 $script:onlyPatterns = @($Only | Where-Object { $_ })
 $script:matchedPatterns = @{}
 $script:skipped = 0
+$script:aborted = 0
+$script:firstFailure = $null
 
 function Invoke-Cli {
     param(
@@ -103,6 +114,12 @@ function Test-Step {
             return
         }
     }
+    # Stop at the first failure: later steps depend on the machine state the failed step left behind.
+    if ($script:firstFailure) {
+        $script:aborted++
+        Write-Host ('  SKIP  ' + $Name + ' (after failure)') -ForegroundColor DarkGray
+        return
+    }
     try {
         $r = & $Body
         if ($r -is [bool] -and -not $r) { throw 'assertion failed' }
@@ -112,6 +129,7 @@ function Test-Step {
     catch {
         $msg = "$($_.Exception.Message)".Trim()
         $script:results.Add([pscustomobject]@{ Name = $Name; Ok = $false; Detail = $msg })
+        $script:firstFailure = $Name
         Write-Host ('  FAIL  ' + $Name) -ForegroundColor Red
         if ($msg) { Write-Host ('        ' + ($msg -replace "`n", "`n        ")) -ForegroundColor DarkGray }
     }
@@ -404,16 +422,22 @@ function Get-ModuleStates {
     return $states
 }
 
+function Format-State {
+    param([int]$State)
+    if ($stateNames.ContainsKey($State)) { return "$($stateNames[$State]) ($State)" }
+    return "$State"
+}
+
 function Format-MachineDiagnostics {
     $states = Get-ModuleStates
-    return (($moduleTasks | ForEach-Object { "- ${_}: em.StateCurrent=$($states[$_])" }) -join "`n")
+    return (($moduleTasks | ForEach-Object { "- ${_}: em.StateCurrent=$(Format-State $states[$_])" }) -join "`n")
 }
 
 function Wait-ForAllModulesInState {
     param([int]$ExpectedState)
 
     try {
-        return Wait-Until -Description "all modules to reach state $ExpectedState" -TimeoutSeconds $stateTimeoutSeconds -Predicate {
+        return Wait-Until -Description "all modules to reach $(Format-State $ExpectedState)" -TimeoutSeconds $stateTimeoutSeconds -Predicate {
             $states = Get-ModuleStates
             foreach ($task in $moduleTasks) {
                 if ($states[$task] -ne $ExpectedState) { return $false }
@@ -768,5 +792,6 @@ $failed = @($script:results | Where-Object { -not $_.Ok }).Count
 Write-Host '-------------------------------------------'
 $summary = "{0} passed, {1} failed, {2} total" -f $passed, $failed, $script:results.Count
 if ($script:filterSteps) { $summary += " ($($script:skipped) skipped by -Only)" }
+if ($script:aborted -gt 0) { $summary += " ($($script:aborted) skipped after '$($script:firstFailure)' failed)" }
 Write-Host $summary
 if ($failed -gt 0) { exit 1 } else { exit 0 }
