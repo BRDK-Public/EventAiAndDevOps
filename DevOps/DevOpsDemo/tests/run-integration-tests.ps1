@@ -54,6 +54,9 @@ $abortedState = 9
 $stateTimeoutSeconds = 10.0
 $simpleProbeCycles = 25
 $moduleTasks = @('Main', 'EM_Conveyo', 'EM_Filler', 'EM_Capper')
+$hmiUrl = "http://${ip}:81"
+$sdmNavigationButton = '#HD_LS1_contentNavigation_NavigationSDM'
+$sdmWebViewerFrame = '#HD_LS1_contentSDM_WebViewerSDM iframe'
 # ----------------------------------------------------------
 
 $script:results = New-Object System.Collections.Generic.List[object]
@@ -733,6 +736,33 @@ try {
         $w = Invoke-Cli -CliArgs @('var', 'write', 'hmi.stopMachine', '--value', 'true', '--task', 'Main')
         if ($w.Exit -ne 0) { throw "Stop command failed with $($w.Exit): $($w.Out)" }
         Wait-ForAllModulesInState -ExpectedState $stoppedState | Out-Null
+    }
+
+    Test-Step 'HMI SDM page opens from navigation' {
+        $sdm = Invoke-WebRequest "http://$ip/sdm/" -UseBasicParsing -TimeoutSec 30
+        if ($sdm.StatusCode -ne 200) { throw "SDM did not answer on http://$ip/sdm/ (status $($sdm.StatusCode))" }
+
+        if (-not (Get-Command playwright-cli -ErrorAction SilentlyContinue)) { throw 'playwright-cli is not on PATH' }
+        $session = '-s=sdm-check'
+        try {
+            $o = (& playwright-cli $session open $hmiUrl --browser=chrome 2>&1 | Out-String)
+            if ($LASTEXITCODE -ne 0) { throw "playwright-cli open failed: $o" }
+            Wait-Until -Description 'the SDM navigation button in the HMI' -TimeoutSeconds 60 -IntervalMilliseconds 1000 -Predicate {
+                $r = (& playwright-cli $session eval "() => !!document.querySelector('$sdmNavigationButton')" 2>&1 | Out-String)
+                return ($r -match '\btrue\b')
+            } | Out-Null
+
+            $o = (& playwright-cli $session click $sdmNavigationButton 2>&1 | Out-String)
+            if ($LASTEXITCODE -ne 0) { throw "playwright-cli click $sdmNavigationButton failed: $o" }
+
+            Wait-Until -Description 'the SDM WebViewer to load the SDM' -TimeoutSeconds 30 -IntervalMilliseconds 1000 -Predicate {
+                $r = (& playwright-cli $session eval "() => (document.querySelector('$sdmWebViewerFrame') || {}).src || 'none'" 2>&1 | Out-String)
+                return ($r -match 'https?://[^\s"'']+/sdm')
+            } | Out-Null
+        }
+        finally {
+            & playwright-cli $session close 2>&1 | Out-Null
+        }
     }
 
     Test-Step 'runtime logbook has no errors after all tests' -Setup {
