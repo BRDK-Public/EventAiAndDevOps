@@ -3,31 +3,42 @@ import { useSlideContext } from '@slidev/client'
 import { computed } from 'vue'
 import { problems } from './skillNavigator.data'
 
-const { $clicks } = useSlideContext()
-const shown = computed(() => Math.min(problems.length, Math.max(0, $clicks.value ?? 0)))
+const props = withDefaults(defineProps<{
+  recap?: boolean
+  solved?: string[]
+}>(), { recap: false, solved: () => [] })
 
-function state(index: number) {
+const { $clicks } = useSlideContext()
+const shown = computed(() => props.recap
+  ? problems.length
+  : Math.min(problems.length, Math.max(0, $clicks.value ?? 0)))
+const stamped = computed(() => props.recap && ($clicks.value ?? 0) >= 1)
+
+function state(index: number, id: string) {
+  const isSolved = stamped.value && props.solved.includes(id)
   return {
     'is-hidden': index >= shown.value,
-    'is-current': index === shown.value - 1,
+    'is-current': !props.recap && index === shown.value - 1,
+    'is-solved': isSolved,
   }
 }
 </script>
 
 <template>
   <section class="skill-problem-list" aria-label="Eight problems we hit with agents">
-    <span class="spl-count">{{ shown }}/{{ problems.length }}</span>
+    <span v-if="!recap" class="spl-count">{{ shown }}/{{ problems.length }}</span>
     <article
       v-for="(problem, index) in problems"
       :key="problem.id"
       class="spl-card"
-      :class="state(index)"
+      :class="state(index, problem.id)"
     >
       <span class="spl-id">{{ problem.id }}</span>
       <div class="spl-copy">
         <b>{{ problem.title }}.</b>
         <p>{{ problem.detail }}</p>
       </div>
+      <span v-if="solved.includes(problem.id)" class="spl-stamp" aria-hidden="true">SOLVED</span>
     </article>
   </section>
 </template>
@@ -35,6 +46,7 @@ function state(index: number) {
 <style scoped>
 .skill-problem-list {
   --spl-red: #e0675a;
+  --spl-green: #6cc58a;
   position: relative;
   display: grid;
   height: 570px;
@@ -105,5 +117,42 @@ function state(index: number) {
   color: #aab3b7;
   font-size: 15.5px;
   line-height: 1.35;
+}
+
+.spl-card {
+  position: relative;
+}
+
+.spl-card.is-solved {
+  border-left-color: var(--spl-green);
+}
+
+.spl-card.is-solved .spl-id {
+  color: var(--spl-green);
+}
+
+.spl-card.is-solved .spl-copy {
+  opacity: 0.55;
+}
+
+.spl-stamp {
+  position: absolute;
+  top: 50%;
+  right: 26px;
+  padding: 6px 16px 4px;
+  border: 4px solid var(--spl-green);
+  border-radius: 6px;
+  color: var(--spl-green);
+  font: 700 38px/1 'Barlow Condensed', sans-serif;
+  letter-spacing: 0.12em;
+  opacity: 0;
+  transform: translateY(-50%) rotate(-12deg) scale(2.4);
+  pointer-events: none;
+  transition: opacity 180ms ease-out, transform 260ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.spl-card.is-solved .spl-stamp {
+  opacity: 0.92;
+  transform: translateY(-50%) rotate(-12deg) scale(1);
 }
 </style>
