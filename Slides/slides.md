@@ -20,6 +20,20 @@ fonts:
 exportFilename: agentic-engineering
 defaults:
   layout: default
+layout: center
+class: intro-logo-slide
+---
+
+<img class="intro-logo" src="/br-logo.svg" alt="B&R Industrial Automation">
+
+---
+layout: center
+class: intro-image-slide
+---
+
+<img class="intro-image" src="/image.png" alt="">
+
+---
 layout: cover
 ---
 
@@ -1467,19 +1481,16 @@ class: mflow-slide dark-slide
 <div class="status-badge general">MAIN FLOW</div>
 <div class="kicker">AGENT WORKFLOWS · 03 MIN</div>
 
-# Skills for <span class="accent">real engineers</span>
+# Skills for <span class="accent">real engineers</span> <a class="mflow-repo" href="https://github.com/mattpocock/skills" target="_blank" rel="noopener noreferrer" aria-label="Open Matt Pocock's skills repo on GitHub"><mdi-github />mattpocock/skills</a>
 
 <div class="mflow-tree">
   <div class="mflow-group" v-click="1">
-    <svg class="mflow-wires" viewBox="0 0 1140 390" aria-hidden="true">
+    <svg class="mflow-wires" viewBox="0 0 1140 460" aria-hidden="true">
       <defs><marker id="mflow-head-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" /></marker></defs>
-      <path d="M150 52 H194" marker-end="url(#mflow-head-a)" />
-      <path d="M346 52 H390" marker-end="url(#mflow-head-a)" />
-      <path d="M552 52 H596" marker-end="url(#mflow-head-a)" />
-      <path d="M738 52 H782" marker-end="url(#mflow-head-a)" />
-      <path d="M924 52 H968" marker-end="url(#mflow-head-a)" />
-      <path d="M271 104 V150" marker-end="url(#mflow-head-a)" />
-      <path class="dashed" d="M196 196 H75 V106" marker-end="url(#mflow-head-a)" />
+      <path d="M150 52 H172" marker-end="url(#mflow-head-a)" />
+      <path d="M314 52 H336" marker-end="url(#mflow-head-a)" />
+      <path d="M244 104 V150" marker-end="url(#mflow-head-a)" />
+      <path class="dashed" d="M169 196 H75 V106" marker-end="url(#mflow-head-a)" />
     </svg>
     <div class="mflow-node plan" style="left: 0; top: 0; width: 150px; height: 104px">
       <span class="mflow-start">IDEA</span>
@@ -1487,118 +1498,131 @@ class: mflow-slide dark-slide
       <p>Interview until aligned. Writes <b>GLOSSARY + ADRs</b>.</p>
       <small><mdi-alert-circle-outline />Built the wrong thing</small>
     </div>
-    <div class="mflow-decision" style="left: 196px; top: 0; width: 150px; height: 104px">
+    <div class="mflow-decision" style="left: 174px; top: 0; width: 140px; height: 104px">
       <b>Settled on paper?</b><small>or must it run first?</small>
     </div>
-    <div class="mflow-decision" style="left: 392px; top: 0; width: 160px; height: 104px">
+    <div class="mflow-decision" style="left: 338px; top: 0; width: 150px; height: 104px">
       <b>Bigger than one session?</b><small>fits one smart zone?</small>
     </div>
-    <div class="mflow-node plan" style="left: 598px; top: 0; width: 140px; height: 104px">
-      <span class="cmd">/to-spec</span>
-      <p>Spec in the <b>issue tracker</b>, modules named.</p>
-      <small><mdi-alert-circle-outline />Plan lost in chat</small>
-    </div>
-    <div class="mflow-node plan" style="left: 784px; top: 0; width: 140px; height: 104px">
-      <span class="cmd">/to-tickets</span>
-      <p><b>Vertical</b> tracer-bullet slices.</p>
-      <small><mdi-alert-circle-outline />Layers, no feedback</small>
-    </div>
-    <div class="mflow-decision" style="left: 970px; top: 0; width: 170px; height: 104px">
-      <b>Drive it yourself?</b><small>or orchestrate subagents</small>
-    </div>
-    <div class="mflow-node detour" style="left: 196px; top: 152px; width: 150px; height: 88px">
+    <div class="mflow-node detour" style="left: 169px; top: 152px; width: 150px; height: 88px">
       <span class="cmd">/prototype</span>
       <p>Throwaway code answers <b>one question</b>.</p>
       <small><mdi-alert-circle-outline />Guessing at state or UI</small>
     </div>
-    <span class="mflow-edge yes" style="left: 356px; top: 34px">YES</span>
-    <span class="mflow-edge yes" style="left: 562px; top: 34px">YES</span>
-    <span class="mflow-edge no" style="left: 278px; top: 116px">NO</span>
+    <span class="mflow-edge yes" style="left: 317px; top: 34px">YES</span>
+    <span class="mflow-edge no" style="left: 251px; top: 116px">NO</span>
     <span class="mflow-wire-label" style="left: 84px; top: 128px">/handoff<br>back</span>
   </div>
 
   <div class="mflow-group" v-click="2">
-    <svg class="mflow-wires" viewBox="0 0 1140 390" aria-hidden="true">
-      <defs><marker id="mflow-head-b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" /></marker></defs>
-      <path d="M472 104 V150" marker-end="url(#mflow-head-b)" />
-      <path d="M1055 104 V150" marker-end="url(#mflow-head-b)" />
-      <path d="M1055 128 H868 V150" marker-end="url(#mflow-head-b)" />
+    <svg class="mflow-wires" viewBox="0 0 1140 460" aria-hidden="true">
+      <defs><marker id="mflow-head-a2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" /></marker></defs>
+      <path d="M488 52 H510" marker-end="url(#mflow-head-a2)" />
+      <path d="M647 52 H669" marker-end="url(#mflow-head-a2)" />
+      <path d="M806 52 H828" marker-end="url(#mflow-head-a2)" />
     </svg>
-    <div class="mflow-node build" style="left: 392px; top: 152px; width: 160px; height: 88px">
+    <div class="mflow-node plan" style="left: 512px; top: 0; width: 135px; height: 104px">
+      <span class="cmd">/to-spec</span>
+      <p>Spec in the <b>issue tracker</b>, modules named.</p>
+      <small><mdi-alert-circle-outline />Plan lost in chat</small>
+    </div>
+    <div class="mflow-node plan" style="left: 671px; top: 0; width: 135px; height: 104px">
+      <span class="cmd">/to-tickets</span>
+      <p><b>Vertical</b> tracer-bullet slices.</p>
+      <small><mdi-alert-circle-outline />Layers, no feedback</small>
+    </div>
+    <div class="mflow-decision" style="left: 830px; top: 0; width: 140px; height: 104px">
+      <b>Drive it yourself?</b><small>or orchestrate subagents</small>
+    </div>
+    <span class="mflow-edge yes" style="left: 490px; top: 34px">YES</span>
+  </div>
+
+  <div class="mflow-group" v-click="3">
+    <svg class="mflow-wires" viewBox="0 0 1140 460" aria-hidden="true">
+      <defs><marker id="mflow-head-w" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" /></marker></defs>
+      <path class="dashed" d="M150 -68 H580 V-2" marker-end="url(#mflow-head-w)" />
+    </svg>
+    <div class="mflow-node detour" style="left: 0; top: -120px; width: 150px; height: 104px">
+      <span class="mflow-start">HUGE + FOGGY</span>
+      <span class="cmd">/wayfinder</span>
+      <p>Map of <b>decision tickets</b>, resolved one at a time.</p>
+      <small><mdi-alert-circle-outline />Too foggy to grill</small>
+    </div>
+    <span class="mflow-wire-label" style="left: 340px; top: -82px">MAP CLEARS &rarr; /to-spec</span>
+  </div>
+
+  <div class="mflow-group" v-click="4">
+    <svg class="mflow-wires" viewBox="0 0 1140 460" aria-hidden="true">
+      <defs><marker id="mflow-head-b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" /></marker></defs>
+      <path d="M413 104 V150" marker-end="url(#mflow-head-b)" />
+      <path d="M970 52 H1062 V150" marker-end="url(#mflow-head-b)" />
+      <path d="M900 104 V150" marker-end="url(#mflow-head-b)" />
+    </svg>
+    <div class="mflow-node build" style="left: 333px; top: 152px; width: 160px; height: 88px">
       <span class="cmd">/implement</span>
       <p>Build it <b>right here</b>, same window.</p>
       <small><mdi-alert-circle-outline />Ceremony for small work</small>
     </div>
-    <div class="mflow-node build" style="left: 788px; top: 152px; width: 160px; height: 88px">
-      <span class="cmd">/implement</span>
-      <p>One ticket, then <b>/clear</b>.</p>
-      <small><mdi-alert-circle-outline />Context rot across tasks</small>
-    </div>
-    <div class="mflow-node build" style="left: 972px; top: 152px; width: 168px; height: 88px">
+    <div class="mflow-node build" style="left: 825px; top: 152px; width: 150px; height: 88px">
       <span class="cmd">/implement-spec</span>
       <p>Task graph, <b>parallel subagents</b>.</p>
       <small><mdi-alert-circle-outline />You as the bottleneck</small>
     </div>
-    <span class="mflow-edge no" style="left: 479px; top: 116px">NO</span>
-    <span class="mflow-edge yes" style="left: 900px; top: 112px">YES</span>
-    <span class="mflow-edge no" style="left: 1062px; top: 134px">NO</span>
+    <div class="mflow-node build" style="left: 985px; top: 152px; width: 155px; height: 88px">
+      <span class="cmd">/implement #t1</span>
+      <p>One ticket, then <b>/clear</b>.</p>
+      <small><mdi-alert-circle-outline />Context rot across tasks</small>
+    </div>
+    <span class="mflow-edge no" style="left: 420px; top: 116px">NO</span>
+    <span class="mflow-edge no" style="left: 907px; top: 116px">NO</span>
+    <span class="mflow-edge yes" style="left: 974px; top: 34px">YES</span>
   </div>
 
-  <div class="mflow-group ship" v-click="3">
-    <svg class="mflow-wires" viewBox="0 0 1140 390" aria-hidden="true">
+  <div class="mflow-group ship" v-click="5">
+    <svg class="mflow-wires" viewBox="0 0 1140 460" aria-hidden="true">
       <defs><marker id="mflow-head-c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" /></marker></defs>
-      <path d="M472 240 V294" marker-end="url(#mflow-head-c)" />
-      <path d="M868 240 V268 H472" />
-      <path d="M1055 240 V268 H868" />
-      <path d="M552 343 H596" marker-end="url(#mflow-head-c)" />
-      <path d="M758 343 H802" marker-end="url(#mflow-head-c)" />
-      <path d="M954 343 H998" marker-end="url(#mflow-head-c)" />
+      <path d="M413 240 V268 H244 V294" marker-end="url(#mflow-head-c)" />
+      <path d="M900 240 V268 H413" />
+      <path d="M1062 240 V268 H900" />
+      <path d="M319 343 H376" marker-end="url(#mflow-head-c)" />
+      <path d="M538 343 H587" marker-end="url(#mflow-head-c)" />
+      <path d="M729 343 H778" marker-end="url(#mflow-head-c)" />
+      <path d="M930 343 H978" marker-end="url(#mflow-head-c)" />
+      <path class="dashed" d="M855 390 V408 H244 V392" marker-end="url(#mflow-head-c)" />
     </svg>
-    <div class="mflow-node ship" style="left: 392px; top: 296px; width: 160px; height: 94px">
+    <div class="mflow-node ship" style="left: 169px; top: 296px; width: 150px; height: 94px">
       <span class="cmd">/tdd</span>
       <p><b>Red &rarr; green &rarr; refactor</b>, one slice at a time.</p>
       <small><mdi-alert-circle-outline />Code that doesn't work</small>
     </div>
-    <div class="mflow-node ship" style="left: 598px; top: 296px; width: 160px; height: 94px">
+    <div class="mflow-node ship" style="left: 378px; top: 296px; width: 160px; height: 94px">
       <span class="cmd">/code-review</span>
       <p><b>Standards</b> + <b>spec</b>, reviewed in parallel.</p>
       <small><mdi-alert-circle-outline />Drift from rules + intent</small>
     </div>
-    <div class="mflow-node ship" style="left: 804px; top: 296px; width: 150px; height: 94px">
+    <div class="mflow-node ship" style="left: 589px; top: 296px; width: 140px; height: 94px">
       <span class="cmd">/pr</span>
       <p><b>Evidence</b> + one- or two-way door.</p>
       <small><mdi-alert-circle-outline />Can't judge the risk</small>
     </div>
-    <div class="mflow-node ship" style="left: 1000px; top: 296px; width: 140px; height: 94px">
+    <div class="mflow-decision" style="left: 780px; top: 296px; width: 150px; height: 94px">
+      <b>Gates pass?</b><small>CI green + human approves</small>
+    </div>
+    <div class="mflow-node ship" style="left: 980px; top: 296px; width: 160px; height: 94px">
       <span class="cmd">/retro</span>
       <p>Mistakes become <b>checks</b>.</p>
       <small><mdi-alert-circle-outline />Same mistake twice</small>
     </div>
-    <span class="mflow-wire-label" style="left: 600px; top: 254px">EVERY PATH &middot; VERIFY + SHIP</span>
+    <span class="mflow-edge yes" style="left: 943px; top: 325px">YES</span>
+    <span class="mflow-edge no" style="left: 862px; top: 394px">NO</span>
+    <span class="mflow-wire-label" style="left: 500px; top: 394px">REWORK &middot; BACK TO /tdd</span>
+    <span class="mflow-wire-label" style="left: 560px; top: 254px">EVERY PATH &middot; VERIFY + SHIP</span>
   </div>
 
-  <div class="mflow-underneath" v-click="4">
+  <div class="mflow-underneath" v-click="6">
     <span>UNDERNEATH EVERY STEP</span>
     <div><span class="cmd">/domain-modeling</span><b>GLOSSARY.md + ADRs</b></div>
     <div><span class="cmd">/codebase-design</span><b>deep modules, clean seams</b></div>
-  </div>
-</div>
-
-<div class="mflow-zones" v-click="5">
-  <div class="mflow-zones-label"><span>CONTEXT WINDOW</span><b>Plan around the smart zone, not the limit</b></div>
-  <div class="mflow-meter">
-    <div class="mflow-meter-bar">
-      <div class="smart"><b>SMART ZONE</b><small>sharp · focused · good recall</small></div>
-      <div class="dumb"><b>DUMB ZONE</b><small>sloppy · forgetful · hallucinates</small></div>
-      <i class="mflow-meter-mark"><span>~125–150K TOKENS</span></i>
-      <i class="mflow-meter-limit"><span>WINDOW LIMIT</span></i>
-    </div>
-    <div class="mflow-meter-fills">
-      <div class="plan"><span>PLAN</span><i style="width: 52%"></i><small>grill → spec → tickets</small></div>
-      <div class="ticket"><span>T1</span><i style="width: 30%"></i></div>
-      <div class="ticket"><span>T2</span><i style="width: 26%"></i></div>
-      <div class="ticket"><span>T3</span><i style="width: 34%"></i></div>
-    </div>
   </div>
 </div>
 
@@ -1616,23 +1640,22 @@ Det her er Matts "main flow" – fra idé til pull request – og for hvert skri
 
 Første beslutning: Kan alle spørgsmål afklares på papir? Hvis ikke – f.eks. en state machine eller en HMI man skal se – så laver man en throwaway /prototype i en separat session, bridged med /handoff.
 
+[CLICK]
 Anden beslutning: Er det større end én session – kan det ikke løses inden for én smart zone? Hvis ja: /to-spec lægger planen i issue trackeren, og /to-tickets skærer den op i <b>vertikale slices</b> – tracer bullets gennem hele stakken. Det kommer vi tilbage til om lidt.
+
+[CLICK]
+Og hvis idéen er så stor og tåget, at man ikke engang kan se vejen – et greenfield-projekt eller en kæmpe feature? Så starter man med /wayfinder i stedet for /grill-with-docs. Den tegner et fælles <b>kort</b> af beslutnings-tickets i issue trackeren og løser dem én ad gangen – beslutninger, ikke leverancer. Når tågen er løftet, hopper man ind på hovedsporet ved /to-spec.
 
 [CLICK]
 <b>BUILD-fasen</b>: Var svaret nej – det passer i én session – så går man direkte til /implement i samme vindue. Ellers får hver ticket et frisk context window, og her er den sidste beslutning: Vil du selv styre byggeriet? Så kører du /implement én ticket ad gangen med /clear imellem. Vil du hellere orkestrere end køre hver ticket selv? Så tager /implement-spec hele spec'en: den læser ticketsene som en task graph, kører implementer-subagenter parallelt på alle tickets, hvis blockers er løst, og samler det på én integration branch.
 
 [CLICK]
-<b>VERIFY + SHIP</b>: Uanset hvilken vej man tog, ender alle i samme spor. Alle veje bygger via /tdd – red, green, refactor – og afslutter med /code-review på to akser: følger det vores standarder, og gør det det spec'en siger? (/implement reviewer pr. ticket, /implement-spec kører ét review over hele integration branchen.) /pr former pull requesten med evidens og en vurdering af risikoen: one-way eller two-way door. /retro bagefter forbedrer miljøet: mekaniske fejl bliver til deterministiske checks, vurderinger bliver til coding standards.
+<b>VERIFY + SHIP</b>: Uanset hvilken vej man tog, ender alle i samme spor. Alle veje bygger via /tdd – red, green, refactor – og afslutter med /code-review på to akser: følger det vores standarder, og gør det det spec'en siger? (/implement reviewer pr. ticket, /implement-spec kører ét review over hele integration branchen.) /pr former pull requesten med evidens og en vurdering af risikoen: one-way eller two-way door. Så kommer <b>gaten</b>: Er CI grøn, og godkender et menneske? Hvis nej, tilbage til /tdd. Hvis ja, merge. /retro bagefter forbedrer miljøet: mekaniske fejl bliver til deterministiske checks, vurderinger bliver til coding standards.
 
 [CLICK]
 Under det hele ligger vokabularet: /domain-modeling holder sproget skarpt og ADR'erne opdaterede. /codebase-design giver dybe moduler med rene seams, som er nemme at teste.
 
-[CLICK]
-Og hvorfor alt det her med context windows? <b>Smart zone vs dumb zone.</b> Tidligt i en session er agenten skarp. Efterhånden som konteksten vokser, bliver den sjusket, glemmer instrukser og hallucinerer mere – samme model, bare mere kontekst. Det starter typisk omkring 125-150K tokens, længe før vinduet er fuldt.
-
-Derfor: Planlægning i ét vindue, så grilling, spec og tickets bygger på samme tænkning. Og så /clear mellem hver ticket, så hver implementering starter i smart zone. Det er præcis derfor vertikale slices er så vigtige – en ticket skal kunne løses inden for én smart zone.
-
-Kilder: https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md og https://github.com/mattpocock/dictionary-of-ai-coding/blob/main/dictionary/Smart%20zone.md
+Kilde: https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md
 
 transition: Hvorfor overhovedet en proces? Fordi den hviler på tre søjler, der løser de otte problemer.
 -->

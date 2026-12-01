@@ -64,30 +64,40 @@ const proxySkillsRequest = async (request: IncomingMessage, response: ServerResp
   response.end(request.method === 'HEAD' ? undefined : body)
 }
 
+const skillsEmbedPath = '/__skills-embed'
+
 const startSkillsProxy = (server: ViteDevServer) => {
-  const start = () => {
-    const address = server.httpServer?.address()
-    if (!address || typeof address === 'string') return
+  const proxyServer = createServer((request, response) => {
+    proxySkillsRequest(request, response).catch(error => {
+      if (response.headersSent) {
+        response.destroy(error as Error)
+        return
+      }
 
-    const proxyPort = address.port + 1
-    const proxyServer = createServer((request, response) => {
-      proxySkillsRequest(request, response).catch(error => {
-        if (response.headersSent) {
-          response.destroy(error as Error)
-          return
-        }
-
-        response.statusCode = 502
-        response.end('Unable to reach skills.sh')
-      })
+      response.statusCode = 502
+      response.end('Unable to reach skills.sh')
     })
+  })
 
-    proxyServer.listen(proxyPort)
-    server.httpServer?.once('close', () => proxyServer.close())
-  }
+  // skills.sh uses root-relative asset paths, so it needs its own origin. Port 0 lets the OS pick
+  // a free port, so the proxy cannot collide with other dev servers (e.g. a second Slidev on port+1).
+  proxyServer.listen(0)
+  server.httpServer?.once('close', () => proxyServer.close())
 
-  if (server.httpServer?.listening) start()
-  else server.httpServer?.once('listening', start)
+  server.middlewares.use(skillsEmbedPath, (request, response) => {
+    const address = proxyServer.address()
+    if (!address || typeof address === 'string') {
+      response.statusCode = 503
+      response.end('skills.sh proxy is not ready')
+      return
+    }
+
+    const hostname = new URL(`http://${request.headers.host ?? 'localhost'}`).hostname
+    response.statusCode = 302
+    response.setHeader('cache-control', 'no-store')
+    response.setHeader('location', `http://${hostname}:${address.port}/`)
+    response.end()
+  })
 }
 
 const skillsEmbedProxy: Plugin = {

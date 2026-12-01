@@ -1,11 +1,6 @@
 <script setup lang="ts">
-const iframeSource = (() => {
-  if (!import.meta.env.DEV) return 'https://www.skills.sh/'
-  if (typeof window === 'undefined') return ''
-
-  const currentPort = Number(window.location.port || (window.location.protocol === 'https:' ? 443 : 80))
-  return `${window.location.protocol}//${window.location.hostname}:${currentPort + 1}/`
-})()
+// In dev, vite.config.ts redirects this path to the local skills.sh proxy.
+const iframeSource = import.meta.env.DEV ? '/__skills-embed' : 'https://www.skills.sh/'
 </script>
 
 <template>
