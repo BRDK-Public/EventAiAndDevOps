@@ -1866,9 +1866,7 @@ Hvordan sikrer vi kvaliteten når mængden af software og ændringer stiger?
 
 Det er i virkeligheden det DevOps handler om.
 
-Hvordan vi kan bygge, teste og levere software på en reproducerbar måde.
-
-Og det er det vi skal kigge nærmere på nu."
+Hvordan vi kan vi kan prompte vores AI på en måde så outputtet bliver determinstisk og har en høj kvalitet. Det er det DevOps skal hjælpe os med.
 
 -->
 
@@ -2184,9 +2182,7 @@ class: devops-pipeline dark-slide
 <!--
 Continuous Integration: hver ændring bygges, testes og verificeres, mens den stadig er lille. Hvis en agent laver 20 ændringer om dagen, gennemgår vi dem ikke manuelt - feedback skal ligge tæt på ændringen.
 
-Sætter vi det sammen med Continuous Delivery, kalder vi det CI/CD.
-
-CI verificerer vores ændringer. 
+Man vil gerne forsøge at holde CI feedback loops små og agrænset, så de kan testes og verificeres individuelt. Det tvænger udvikleren/agenden til at indele i features og producerer bare god kvalitet kode.
 
 Continuous Delivery (CD) pakker og releaser (f.eks. github),
 Deployer til PLC, men næsten altid med et mennesker som godkender hvornår. I IT verdenen er det meget normalt at opdateringen kommer automatisk uden et mennesker godkender (eks. dette slide show til github pages. Opdateres auto ved et push til github). Dette passer ikke got i OT hvor det skal passe ind i produktionsplanlægning.
@@ -2259,8 +2255,7 @@ class: tooling-matters-slide dark-slide
 </div>
 
 <div class="tooling-takeaway" v-click="3">
-  <strong>If a human must click it, a pipeline cannot reliably automate it.</strong>
-  <small>The capability must also be exposed programmatically.</small>
+<strong>Can your development environment be controlled programmatically?</strong> 
 </div>
 
 <div class="slide-id">31</div>
@@ -2428,9 +2423,92 @@ Det er nok til en overraskende stor del af en DevOps pipeline - og det er det, v
 
 ---
 layout: default
+class: hmi-testing-slide dark-slide
+---
+
+<div class="status-badge demonstrator">DEMO 1 / 3</div>
+<div class="kicker">HMI VERIFICATION</div>
+
+# Test the HMI <span class="accent">like an operator</span>
+
+<p class="hmi-testing-subtitle">Automated checks of real operator workflows.</p>
+
+<div class="hmi-testing-flow" aria-label="Operator workflow from action to verified result">
+  <article class="hmi-testing-card is-user">
+    <div class="hmi-testing-card-head"><span>01</span><mdi-account-outline /></div>
+    <div><small>USER ACTION</small><strong>Press Start</strong></div>
+  </article>
+  <div class="hmi-testing-arrow" aria-hidden="true"><mdi-arrow-right /></div>
+  <article class="hmi-testing-card is-hmi">
+    <div class="hmi-testing-card-head"><span>02</span><mdi-monitor-dashboard /></div>
+    <div><small>HMI</small><strong>Button changes state</strong></div>
+  </article>
+  <div class="hmi-testing-arrow" aria-hidden="true"><mdi-arrow-right /></div>
+  <article class="hmi-testing-card is-plc">
+    <div class="hmi-testing-card-head"><span>03</span><mdi-cog-outline /></div>
+    <div><small>PLC</small><strong>Machine reacts</strong></div>
+  </article>
+  <div class="hmi-testing-arrow" aria-hidden="true"><mdi-arrow-right /></div>
+  <article class="hmi-testing-card is-result">
+    <div class="hmi-testing-card-head"><span>04</span><mdi-check-circle-outline /></div>
+    <div><small>RESULT</small><strong>Expected behavior verified</strong></div>
+  </article>
+</div>
+
+<div class="hmi-testing-takeaway">
+  <mdi-shield-check-outline />
+  <strong>Every software change can automatically prove that the operator workflow still works.</strong>
+</div>
+
+<div class="hmi-testing-examples">
+  <span>EXAMPLES</span>
+  <p>Start machine &bull; Change recipe &bull; Acknowledge alarm &bull; Verify status indication</p>
+</div>
+
+<div class="slide-id">36</div>
+
+<!--
+Den første demo handler om noget som traditionelt har været svært at automatisere.
+Nemlig HMI-verifikation.
+
+(peger på flowet)
+
+Tidligere talte vi om unit tests, integration tests og PLC tests.
+Men i sidste ende er det jo ikke en PLC der bruger maskinen.
+Det er en operatør.
+Og derfor er det også interessant at kunne teste de workflows som operatøren faktisk bruger.
+
+For eksempel:
+- kan maskinen startes?
+- kan en alarm kvitteres?
+- kan en recept ændres?
+- vises den rigtige status på skærmen?
+
+Normalt ville en person skulle klikke sig igennem disse scenarier manuelt.
+
+Men præcis som vi kan automatisere build og test af software, kan vi også automatisere brugerinteraktionen med HMI'et.
+
+Det betyder at hver softwareændring automatisk kan kontrollere at de vigtigste operator-workflows stadig fungerer.
+
+Det er præcis det jeg vil vise nu.
+
+Til dette bruger vi et cli fra microsoft som hedder playwright.
+For demoens skyld åbner jeg browseren og har lagt nogle animationer ind over. I en rigtig pipeline bille den normalt køre headless i en terminal.
+
+npm run test:demo
+Hvis det skulle køre headless kan man bare skrive:
+npm run test:hmi
+
+Transition:
+Now that we can verify the operator workflow, let's automate the implementation workflow too.
+-->
+
+---
+layout: default
 class: factory-slide dark-slide
 ---
 
+<div class="status-badge demonstrator">DEMO 2 / 3</div>
 <div class="kicker">WORKSHOP 02 · WHAT A CLI ENABLES</div>
 
 # The software<br><span class="accent">factory</span>
@@ -2469,55 +2547,8 @@ I OT er rammerne vigtige: kun ARsim, ingen transfer til rigtige maskiner, et bud
 Det er Lars' implementation-workflow - bare kørt på en server i stedet for på en laptop.
 Det kræver ikke noget nyt værktøj. Det kræver bare, at alt kan køres uden en mus.
 
-Transition: Lad os se hvordan as CLI selv bliver testet.
--->
-
----
-layout: default
-class: as-cli-demo-slide dark-slide
----
-
-<div class="status-badge demonstrator">DEMO 1 / 3</div>
-<div class="kicker">AS-CLI DEVELOPMENT · DEVOPS IN PRACTICE</div>
-
-# How <span class="accent">as CLI</span> tests itself
-
-<div class="as-cli-devops-flow" aria-label="as development test gates">
-  <article class="as-cli-devops-gate as-cli-devops-unit">
-    <div class="as-cli-devops-gate-head"><span>01 · FAST GATE</span><mdi-test-tube /></div>
-    <b class="as-cli-devops-gate-name">PURE UNIT TESTS</b>
-    <p>Fast tests of isolated logic, with no live Automation Studio</p>
-    <code>.\tests\run-tests.ps1</code>
-    <br />
-  </article>
-  <div class="as-cli-devops-arrow" aria-hidden="true"><span>THEN</span><mdi-arrow-right /></div>
-  <article class="as-cli-devops-gate as-cli-devops-integration">
-    <div class="as-cli-devops-gate-head"><span>02 · REAL SYSTEM</span><mdi-monitor-eye /></div>
-    <b class="as-cli-devops-gate-name">INTEGRATION TESTS</b>
-    <p>Slower tests that verify the complete system up against an Automation Studio simulator </p>
-    <code>.\tests\run-integration-tests.ps1</code>
-    <br />
-  </article>
-</div>
-
-<div class="as-cli-devops-result">
-  <mdi-shield-check-outline />
-  <span>PASS / FAIL</span>
-  <strong>Protects quality. Builds confidence. Catches issues early.</strong>
-</div>
-
-<div class="slide-id">34</div>
-
-<!--
-KORT VERSION (ca. 3 min)
-
-Første demo er fra udviklingen af as CLI selv.
-
-Unit tests: hurtige tests af isoleret logik (ca. 2 s). Kør dem live.
-
-Integration tests: alle as-kommandoer mod et Automation Studio testprojekt (ca. 1,5 min). Kør dem IKKE live - vis resultatet fra seneste kørsel.
-
-Pointe: hurtige gates først, langsomme gates bagefter. Et GitHub workflow kører dem automatisk før release - det ser vi i næste demo.
+Transition:
+Let's take an approved pull request through the final CI/CD release pipeline.
 -->
 
 ---
@@ -2525,12 +2556,12 @@ layout: default
 class: machine-demo-slide dark-slide
 ---
 
-<div class="status-badge demonstrator">DEMO 2 / 3</div>
-<div class="kicker">FULL CI/CD PIPELINE · TEST PROJECT</div>
+<div class="status-badge demonstrator">DEMO 3 / 3</div>
+<div class="kicker">FULL CI/CD PIPELINE · LIVE RELEASE</div>
 
-# The <span class="accent">orange</span> juice machine
+# From pull request<br><span class="accent">to the machine</span>
 
-<div class="machine-demo-subtitle">A GitHub workflow builds, tests, packages, and deploys this demonstration project.</div>
+<div class="machine-demo-subtitle">Merge one pull request, tag the commit, and watch the full pipeline build, test, package, release, and deliver the update.</div>
 
 <div class="machine-demo-meta">
   <span>PROJECT IN GITHUB</span>
@@ -2544,10 +2575,10 @@ class: machine-demo-slide dark-slide
 <div class="slide-id">35</div>
 
 <!--
-Indtil nu har vi kigget på as CLI som et softwareprojekt.
-Men lad os flytte fokus over på noget der minder mere om det mange af os arbejder med til daglig.
+So far we have automated an operator test and seen a software factory create a pull request.
+Now let's take that human-approved change through the final release pipeline and onto the machine.
 
-Det her er vores orange juice machine.
+The orange juice machine is the physical target for this demonstration.
 Det er selvfølgelig et demo-projekt.
 Men idéen er præcis den samme som på en rigtig maskine.
 Vi har et Automation Studio projekt.
@@ -2617,89 +2648,9 @@ Der findes ét build.
 Og alle ved hvor det kommer fra.
 
 Transition:
-Nu har vi automatiseret build, test og release.
-Men hvad med selve brugeroplevelsen?
-Hvordan tester vi egentlig at HMI'en stadig virker som operatøren forventer?
+We have now automated the journey from an issue to a tested update on a machine.
+So where is the practical place to start?
 
--->
-
----
-layout: default
-class: hmi-testing-slide dark-slide
----
-
-<div class="status-badge demonstrator">DEMO 3 / 3</div>
-<div class="kicker">HMI VERIFICATION</div>
-
-# Test the HMI <span class="accent">like an operator</span>
-
-<p class="hmi-testing-subtitle">Automated checks of real operator workflows.</p>
-
-<div class="hmi-testing-flow" aria-label="Operator workflow from action to verified result">
-  <article class="hmi-testing-card is-user">
-    <div class="hmi-testing-card-head"><span>01</span><mdi-account-outline /></div>
-    <div><small>USER ACTION</small><strong>Press Start</strong></div>
-  </article>
-  <div class="hmi-testing-arrow" aria-hidden="true"><mdi-arrow-right /></div>
-  <article class="hmi-testing-card is-hmi">
-    <div class="hmi-testing-card-head"><span>02</span><mdi-monitor-dashboard /></div>
-    <div><small>HMI</small><strong>Button changes state</strong></div>
-  </article>
-  <div class="hmi-testing-arrow" aria-hidden="true"><mdi-arrow-right /></div>
-  <article class="hmi-testing-card is-plc">
-    <div class="hmi-testing-card-head"><span>03</span><mdi-cog-outline /></div>
-    <div><small>PLC</small><strong>Machine reacts</strong></div>
-  </article>
-  <div class="hmi-testing-arrow" aria-hidden="true"><mdi-arrow-right /></div>
-  <article class="hmi-testing-card is-result">
-    <div class="hmi-testing-card-head"><span>04</span><mdi-check-circle-outline /></div>
-    <div><small>RESULT</small><strong>Expected behavior verified</strong></div>
-  </article>
-</div>
-
-<div class="hmi-testing-takeaway">
-  <mdi-shield-check-outline />
-  <strong>Every software change can automatically prove that the operator workflow still works.</strong>
-</div>
-
-<div class="hmi-testing-examples">
-  <span>EXAMPLES</span>
-  <p>Start machine &bull; Change recipe &bull; Acknowledge alarm &bull; Verify status indication</p>
-</div>
-
-<div class="slide-id">36</div>
-
-<!--
-Den sidste demo handler om noget som traditionelt har været svært at automatisere.
-Nemlig HMI-verifikation.
-
-(peger på flowet)
-
-Tidligere talte vi om unit tests, integration tests og PLC tests.
-Men i sidste ende er det jo ikke en PLC der bruger maskinen.
-Det er en operatør.
-Og derfor er det også interessant at kunne teste de workflows som operatøren faktisk bruger.
-
-For eksempel:
-- kan maskinen startes?
-- kan en alarm kvitteres?
-- kan en recept ændres?
-- vises den rigtige status på skærmen?
-
-Normalt ville en person skulle klikke sig igennem disse scenarier manuelt.
-
-Men præcis som vi kan automatisere build og test af software, kan vi også automatisere brugerinteraktionen med HMI'et.
-
-Det betyder at hver softwareændring automatisk kan kontrollere at de vigtigste operator-workflows stadig fungerer.
-
-Det er præcis det jeg vil vise nu.
-
-Til dette bruger vi et cli fra microsoft som hedder playwright.
-For demoens skyld åbner jeg browseren og har lagt nogle animationer ind over. I en rigtig pipeline bille den normalt køre headless i en terminal.
-
-npm run test:demo
-Hvis det skulle køre headless kan man bare skrive:
-npm run test:hmi
 -->
 
 ---
@@ -2948,6 +2899,102 @@ class: devops-cover ai-workshop-cover dark-slide
 # Backup<br><span class="accent">slides</span>
 
 <p class="devops-cover-copy">Deep dives for questions. Not part of the main flow.</p>
+
+---
+layout: default
+class: agenda-slide dark-slide
+---
+
+<div class="kicker">TODAY · DEVOPS WORKSHOP</div>
+
+<div class="agenda-layout">
+  <div class="agenda-intro" v-motion :initial="{ opacity: 0, x: -24 }" :enter="{ opacity: 1, x: 0 }">
+    <h1>DevOps in<br><span class="accent">industry.</span></h1>
+    <p class="agenda-lead">From a controlled change to verified behavior on a running machine.</p>
+    <div class="agenda-event-mark">
+      <span>06</span>
+      <div><b>DELIVERY STEPS</b><small>ISSUE · BUILD · TEST · RELEASE</small></div>
+    </div>
+  </div>
+
+  <div class="agenda-timeline" v-motion :initial="{ opacity: 0, x: 28 }" :enter="{ opacity: 1, x: 0, transition: { delay: 220 } }">
+    <div class="agenda-row is-session">
+      <time>01</time><i aria-hidden="true"></i><div><b>What is DevOps?</b><small>Code · build · test · deploy</small></div>
+    </div>
+    <div class="agenda-row">
+      <time>02</time><i aria-hidden="true"></i><div><b>Why change?</b><small>Confidence must scale with change</small></div>
+    </div>
+    <div class="agenda-row is-session">
+      <time>03</time><i aria-hidden="true"></i><div><b>Automate with as CLI</b><small>Programmatic access to Automation Studio</small></div>
+    </div>
+    <div class="agenda-row is-session">
+      <time>04</time><i aria-hidden="true"></i><div><b>Test the HMI like an operator</b><small>Playwright · Start · Stop · Verify</small></div>
+    </div>
+    <div class="agenda-row">
+      <time>05</time><i aria-hidden="true"></i><div><b>Run a software factory</b><small>Issue · agent · evidence-backed PR</small></div>
+    </div>
+    <div class="agenda-row is-session">
+      <time>06</time><i aria-hidden="true"></i><div><b>Deploy to the machine</b><small>Full tests · package · release · update</small></div>
+    </div>
+  </div>
+</div>
+
+<!--
+This is the route through the DevOps part of the workshop.
+
+We will start by defining DevOps, then look at why the way we deliver industrial software has to change.
+
+The automation starts with programmatic access through as CLI. From there we can verify operator workflows in the HMI, automate implementation through a software factory, and finish by releasing a tested update to the machine.
+
+The important idea is that every step leaves evidence: a build result, a passing test, a screenshot, a pull request, or a versioned release.
+-->
+
+---
+layout: default
+class: as-cli-demo-slide dark-slide
+---
+
+<div class="kicker">AS-CLI DEVELOPMENT · DEVOPS IN PRACTICE</div>
+
+# How <span class="accent">as CLI</span> tests itself
+
+<div class="as-cli-devops-flow" aria-label="as development test gates">
+  <article class="as-cli-devops-gate as-cli-devops-unit">
+    <div class="as-cli-devops-gate-head"><span>01 · FAST GATE</span><mdi-test-tube /></div>
+    <b class="as-cli-devops-gate-name">PURE UNIT TESTS</b>
+    <p>Fast tests of isolated logic, with no live Automation Studio</p>
+    <code>.\tests\run-tests.ps1</code>
+    <br />
+  </article>
+  <div class="as-cli-devops-arrow" aria-hidden="true"><span>THEN</span><mdi-arrow-right /></div>
+  <article class="as-cli-devops-gate as-cli-devops-integration">
+    <div class="as-cli-devops-gate-head"><span>02 · REAL SYSTEM</span><mdi-monitor-eye /></div>
+    <b class="as-cli-devops-gate-name">INTEGRATION TESTS</b>
+    <p>Slower tests that verify the complete system up against an Automation Studio simulator </p>
+    <code>.\tests\run-integration-tests.ps1</code>
+    <br />
+  </article>
+</div>
+
+<div class="as-cli-devops-result">
+  <mdi-shield-check-outline />
+  <span>PASS / FAIL</span>
+  <strong>Protects quality. Builds confidence. Catches issues early.</strong>
+</div>
+
+<div class="slide-id">34</div>
+
+<!--
+KORT VERSION (ca. 3 min)
+
+Første demo er fra udviklingen af as CLI selv.
+
+Unit tests: hurtige tests af isoleret logik (ca. 2 s). Kør dem live.
+
+Integration tests: alle as-kommandoer mod et Automation Studio testprojekt (ca. 1,5 min). Kør dem IKKE live - vis resultatet fra seneste kørsel.
+
+Pointe: hurtige gates først, langsomme gates bagefter. Et GitHub workflow kører dem automatisk før release - det ser vi i næste demo.
+-->
 
 ---
 layout: default
