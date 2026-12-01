@@ -3670,6 +3670,11 @@ ul {
 .questions-footer span { color: var(--br-orange); }
 .questions-footer i { width: 34px; height: 1px; background: rgba(255, 255, 255, 0.28); }
 .questions-footer b { color: #b4bdc2; font-weight: 500; }
+.questions-slide a.questions-qr { position: absolute !important; top: 150px; right: 70px; display: flex; width: 270px; flex-direction: column; align-items: center; gap: 8px; padding: 16px 16px 14px; border: 1px solid rgba(255, 255, 255, 0.17); border-top: 5px solid var(--br-orange); background: rgba(255, 255, 255, 0.06); color: inherit; text-decoration: none; }
+.questions-slide a.questions-qr:hover { border-color: rgba(255, 255, 255, 0.17); border-top-color: var(--br-orange); }
+.questions-qr img { display: block; width: 236px; height: 236px; }
+.questions-qr span { margin-top: 4px; color: var(--br-orange); font: 600 10px/1 'IBM Plex Mono', monospace; letter-spacing: 0.08em; }
+.questions-qr small { color: #b4bdc2; font: 500 10px/1 'IBM Plex Mono', monospace; }
 
 .maturity-compare { grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 36px; }
 .vibe-panel,

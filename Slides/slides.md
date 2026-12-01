@@ -140,70 +140,6 @@ Pause kl. 13.15–13.30 mellem de to workshops. Spørgsmål og diskussion kl. 14
 
 ---
 layout: default
-class: light-grid
----
-
-<div class="kicker">WHY THIS EVENT · 03 MIN</div>
-
-# Just another<br><span class="accent">AI Event?</span>
-
-<div class="split-verdicts">
-  <div class="verdict no" v-click>
-    <div class="verdict-head"><mdi-close-circle-outline /> WHAT WE WILL NOT TELL YOU</div>
-    <div class="verdict-row"><b>Everyone else has</b><span>solved AI</span></div>
-    <div class="verdict-row"><b>Copy our</b><span>productivity percentage</span></div>
-    <div class="verdict-row"><b>Buy one tool and</b><span>transformation follows</span></div>
-    <div class="verdict-row"><b>The newest LLM</b><span>benchmarks and hype</span></div>
-  </div>
-  <div class="verdict yes" v-click>
-    <div class="verdict-head"><mdi-check-circle-outline /> WHAT WE WILL TELL YOU</div>
-    <div class="verdict-row"><b>Industrial AI is</b><span>high priority, but still very early</span></div>
-    <div class="verdict-row"><b>Our current strategy</b><span>and what we are working on</span></div>
-    <div class="verdict-row"><b>Results depend on</b><span>context and process</span></div>
-    <div class="verdict-row"><b>How to get started</b><span>in your own team</span></div>
-  </div>
-</div>
-
-<div class="bottom-statement" v-click>
-  We don't have all the answers. <strong>Please keep the discussion ongoing!</strong>
-</div>
-
-<div class="slide-id">03</div>
-
-<!--
-
-<b>Jeg har selv været til mange AI-foredrag og konferencer.</b> 
-Man kommer tit hjem med en følelse af at være totalt bagud og at alle andre har knækket koden til success med AI.<br><br> 
-
-[CLICK]
-<b>Sådan skal det selvfølgeligt ikke være i dag!</b>
-
-VI VIL IKKE SIGE:
-
-<b>At vi har en standardløsning der løser alle jeres problemer</b> AI og DevOps er komplekst og skal skrædersyes til enhver usecase og platform! 
-
-<b>Vi vil heller ikke sælge jer et produkt.</b> Alt hvad vi kommer til at vise jer i dag, kommer uden nogen regning. Det er en workshop, ikke nogen salgspitch!
-
-<b>Vi vil ikke snakke om AGI, scify og alt hvad man måske kan lige om lidt</b>  
-
-[CLICK]
-VI VIL ISTEDET SNAKKE OM:
-
-AI i automationsbranchen er <b>relativt nyt</b>, og vi vil gerne sikre at i har de værktøjer I har brug for! 
-
-Vi vil gerne informere vores kunder og samarbejdspartnere omkring <b>vores strategi og retning.</b><br>
-
-Hvis der ikke der findes en standardløsning, hvad er der så af muligheder på B&R platformen og <b>hvordan kommer vi igang?</b>.
-
-[CLICK]
-
-Vi vil gerne have nogle gode dialoger / diskutioner med jer. Stil endelig spørgsmål eller giv feedback undervejs
-
-Transition: Lad os se på, hvordan DevOps og Agentic Engineering supplerer hinanden.
--->
-
----
-layout: default
 class: dark-slide loop-slide
 ---
 
@@ -891,31 +827,31 @@ clicks: 8
 <div class="slide-id">13B</div>
 
 <!--
-Når agenter skriver koden, rammer vi de samme otte problemer igen og igen. Det er de samme otte, der står på cheat sheetet. Hold øje med P-numrene – resten af workshoppen handler om at løse dem, og vi samler op på dem, når vi når de tre søjler.
+Når agenter skriver koden, rammer vi de samme otte problemer igen og igen. Selvom medellerne bliver bedre og bedre, er der nogle grundlæggende områder hvor enten agenten eller vi fejler.
 
 [click]
-<b>P1 Review er stadig flaskehalsen.</b> Koden kommer hurtigere, men mennesker skal stadig forstå og godkende den – så leverancen bliver ikke hurtigere.
+<b>P1 Review og validering er stadig flaskehalsen.</b> Det at kode er blevet markant hurtigere, men mennesker skal stadig forstå og godkende softwaren – så leverancen bliver ikke automatisk hurtigere af at bruge AI. 
 
 [click]
-<b>P2 Kodebasen bliver rodet.</b> Agenter arbejder taktisk: hver ticket består, men ingen investerer i designet. Inkonsistente beslutninger hober sig op, og vi bruger lang tid på at få kontrollen tilbage.
+<b>P2 Kodebasen bliver rodet.</b> Agenter arbejder taktisk: LLM'er bliver benchmarket på at løse komplekse problemer. Ikke at forbedre omkringliggende arkitektur, med mindre vi beder om det. Når du er færdig, så træd et skridt tilbage og vurder om løsningen er nem at vedligeholde og bygge videre på. 
 
 [click]
-<b>P3 Agenter bygger horisontalt.</b> Ét lag ad gangen – intet virker før til sidst, og test og vedligehold bliver sværere.
+<b>P3 Agenter bygger horisontalt.</b> Ét lag ad gangen – intet virker før til sidst, og test og vedligehold bliver sværere. Mennesker har den begrænsning, at vi er rigtigt dårlige til at kontekst switche. Hvis vi får en større opgave som vi skal bryde ned, bliver det typisk i horisontale lag. Først konfigurerer vi alt hardwaren. Så laver vi alt logikken. En studerende laver måske HMI'en, og til sidst binder vi det hele sammen. Først her kan vi begynde at teste, for ingen af komponenterne virker alene. LLM'er har desværre lidt den samme tilgang, selvom de ikke har de samme begrænsninger som den menneskelige hjerne. Vi skal altså bede om at få små, men dybe moduler, der kan testes uafhængigt af hinanden.  
 
 [click]
-<b>P4 Forkert intention, grønne tests.</b> Tests skrevet i samme hug som koden deler dens misforståelse.
+<b>P4 Forkert intention, grønne tests.</b> Tests skrevet i samme hug som koden deler dens misforståelse. Valideringen kan derfor se fornuftig ud, men vi tester ikke det vi burde.
 
 [click]
-<b>P5 Store opgaver rammer dumb zone.</b> En overfyldt kontekst taber constraints og finder på ting.
+<b>P5 Store opgaver rammer dumb zone.</b> Et overfyldt kontekstvindue resulterer i hallucinationer og agenten glemmer hvad der er vigtigt. "Lost in the middle" er et begreb der beskriver at agenten ikke vægter alt kontekst lige højt. Det er især et problem vi støder ind i i OT. Da vores verden er mere lukket og propreitær, er vi langt mere afhængig af kontekst engineering i form af dokumentation, skills og MCP servere der fylder op i vores kontekts og forurener de vigtige budskaber.
 
 [click]
-<b>P6 Dårlige beslutninger bliver ikke udfordret.</b> Agenten går med på en svag idé, medmindre man beder den om at sige imod.
+<b>P6 Dårlige beslutninger bliver ikke udfordret.</b> Agenten går med på en svag idé, medmindre man beder den om at sige imod. Igen er LLM'er tunnet til at hjælpe os, IKKE fortælle os at vores ideer er åndsvage. Men det er netop det modspild vi har brug for hvis vi skal udvikle noget der er ud over vores egne kompetencer!
 
 [click]
-<b>P7 Agenten kender ikke vores workflow.</b> Støjende commits, løse branches og PR'er, der er svære at reviewe.
+<b>P7 Agenten kender ikke vores workflow.</b> Vi sætter ikke en praktikant til at commite direkte på main på deres første arbejdsdag. Agenten skal selvfølgelig vide hvordan den skal arbejde og hvad vi forventer af den. 
 
 [click]
-<b>P8 Agenten kender ikke vores platform.</b> Den kan ikke finde B&R-information eller bygge, teste og validere PLC-kode.
+<b>P8 Agenten kender ikke vores platform.</b> Den kan ikke finde B&R-information eller bygge, teste og validere PLC-kode. Hvis vi ikke kan lukke loopet, vil agenten gætte istedet for at undersøge fakta, og arbejde i blinde uden at kunne validere den egne løsninger.
 
 transition: De fleste af de her problemer opstår, når vi bare "vibe coder" os igennem. For at gå fra vibe coding til engineering skal agenten have en forbindelse til Automation Studio, Automation Runtime og domæneviden, der kan lukke feedback-loopet.
 -->
@@ -981,15 +917,15 @@ class: bridge-slide dark-slide
 <div class="slide-id">14</div>
 
 <!--
-Så hvad kan vi tilbyde for at svare på spørgsmålet?
+Så hvad kan vi tilbyde for at løse det problem?
 
 Hvis man går ind på linkedin eller åbner vores hjemmeside, så vil man se denne marketingskampagne for: Automation Studio Agentic Bridge. Der er flere der har kontaktet mig og spurgt ind til hvad det er. Det har i forhåbentlig en ide om nu, men selvom det ikke er helt endeligt defineret eller released (AS6.9), så lad os lige gennemgå det.
 
 [CLICK]
-Agentic Bridge er integrationen af domæneviden og tools fra enhver Agent (altså et hvilket som helst harness med en hvilken som helst model)
+Agentic Bridge er integrationen af domæneviden og tools for enhver Agent (altså et hvilket som helst harness med en hvilken som helst model)
 
 [CLICK]
-<b>Den består af</b> nogle instruktioner, skills og hooks for at guide agenten med at arbejde i et AS-Projekt
+<b>Den består af</b> nogle instruktioner, skills og hooks for at guide agenten med det tekniske arbejde i et AS-Projekt
 
 
 <b>Den består af</b> en MCP server der kan levere domæneviden til agenten omkring: B&R produkter, Automation Studio, Structured Text, AS-Help, Anonymiserede support tickets, Sales notices, manualer, Release notes osv. Denne MCP server er tilgængelig allerede nu og er den officielle B&R MCP server. 
@@ -1108,6 +1044,8 @@ Den har en lang række tools til alt lige fra at oprette issues og PR, læse rep
 
 <b>Som andet eksempel har vi vores egen AS-Help MCP</b>. Det er en lokal server, der via stdio, stiller funktioner til rådighed for at søge i B&R Automation Studio help: search_help, get_categories, browse_section og get_page_by_id. 
 
+<b> Hjælpen er som vores bibel. Den indeholder masive mængder da omkring alle vores produkter, libraries, fejlkoder og løsninger </b>
+
 [CLICK]
 Manifestet er ikke selve dataene eller udførelsen. Det giver modellen et katalog over tilgængelige MCP-servere, deres tools med beskrivelser og input-formater i den kontekst, den arbejder med. På baggrund af opgaven kan modellen vælge at kalde search_help for at slå ACOPOS error 7070 op i AS-dokumentationen, create_issue for at rapportere en fejl, eller svare uden et tool.
 
@@ -1138,6 +1076,8 @@ class: mcp-image-pair-slide dark-slide
 
 <!--
 Official B&R MCP
+
+<b> Udover hjælpen indeholder den yderligere documentation, sales notices, changelogs, support tickets osv. </b>
 
 Den som er med i Agentic Bridge. Den indeholder mere B&R viden end bare hjælpen, men den har også nogle begrænsninger. 
 
@@ -1306,7 +1246,7 @@ class: demo-slide dark-slide as-cli-slide
 
 AS CLI er selve rygraden i Agentic Bridge og er noget <b>vi har udviklet her i DK</b>. Det er et mere eller mindre komplet interface til Automation Studio 6 og kan mange af de samme ting som man ellers manuelt skal udføre i automation studio. <b>Ud over selve runtime funktionerne som vi kigger på om lidt, så kan det også tilføje libraries, hardware, tasks, hmi, konfigurationer osv.</b> Selvom det selvfølgelig bare er text, så er det mere pålideligt at bruge den existerende scripting engine bag AS, så alt bliver indsat rigtigt og konfigureret med valide parametre.
 
-Det åbner Automation Studio i headless mode (uden GUI) og forbinder direkte til backenden i AS. Alle functioner og status bliver tilgængeligt via et json-rpc interface, der gør det nemt at bygge andre systemer ovenpå. Det bliver formentlig også det som vores officielle VS-Code extension kommer til at bruge.
+Det åbner Automation Studio i headless mode (uden GUI) og forbinder direkte til backenden i AS. 
 
 [CLICK]
 
@@ -1345,7 +1285,7 @@ Læse logbøger
 
 Lave en PIP pakke. ProjectInstallationPackage PIP (Deployment artifact)
 
-transition: Med MCP har agenten viden, og med CLI'et kan den handle og observere – det løser P8. Det sidste ben i Agentic Bridge er styringen: guardrails og skills.
+transition: Med MCP har agenten domæneviden, og med CLI'et kan den handle og observere. Det sidste ben i Agentic Bridge er styringen: guardrails og skills. 
 -->
 
 ---
@@ -1400,12 +1340,17 @@ class: guardrails-slide dark-slide
 <div class="slide-id">20</div>
 
 <!--
-Det sidste ben i Agentic Bridge er styring. En agent med viden og værktøjer, men uden retning, laver bare det forkerte hurtigere. Så først beslutter vi, hvad agenten skal holde sig til: vores guardrails. De skrives ned som instruktioner (AGENTS.md) og skills – og der findes selvfølgelig skills, der er gode til at skrive netop dem. Det er her, P7 – agenten kender ikke vores workflow – begynder at blive løst.
+Det sidste ben i Agentic Bridge er en samling af skills der hjælper agenten med at arbejde med forskellige områder af vores platform. 
 
-Guardrails er de beslutninger, vi vil kunne se igen i kode, tests og review.
+Hvordan arbejder man med mappView?
+Hvordan konfigurer man en delta-robot?
+Hvordan konfigurerer man trafic-manageren i vores Acopos 6D system?
+
+Derudover bør man også tage stilling for de ting der ikke kun er B&R-relevante, men relevante for kundens maskine og det domæne de arbejder med. 
+
 
 [CLICK]
-Det kan være krav til arkitektur 
+Det kan være krav til arkitektur. PackML, ISA88 osv.
 
 [CLICK]
 Naming konventions
@@ -1420,7 +1365,54 @@ HMI og GUI design
 Safety principper
 
 [CLICK]
-transition: Guardrails er med til at guide agenten når den specificerer, implementere og reviewer. Og vi behøver ikke skrive alle skills selv – der findes allerede et stort økosystem.
+transition: Guardrails er med til at guide agenten når den specificerer, implementere og reviewer. Lad os se, hvordan tooling, guardrails og skills hænger sammen i ét loop.
+-->
+
+---
+layout: default
+class: feedback-slide dark-slide
+---
+
+<div class="kicker">EXECUTABLE FEEDBACK · 03 MIN</div>
+
+# Close the industrial<br><span class="accent">engineering loop</span>
+
+<AutomationStudioAgent />
+
+<div class="slide-id">21</div>
+
+<!--
+Et agentforslag er først værdifuldt, når vi kan lukke loopet helt. Før loopet kan handle, skal det have domænekontekst: projektstruktur, produkt- og versionsviden, regler og intent. Projektet skal derefter kunne bygges reproducerbart. Vi skal kunne starte en kontrolleret simulation, stimulere en tilstand, observere variable og logbook og sammenligne resultatet med et krav.
+
+På sliden ses guardrails via instructions og skills, derefter research via AS-HELP, BR-COMMUNITY, GitHub og den officielle, cloud-baserede B&R MCP. Automation Studio læser og skriver kode gennem Main.st-editoren, mens as bygger, simulerer, læser variable og læser logbook.
+
+DevOps udfører en kendt sekvens deterministisk. Agenten vælger næste afgrænsede handling ud fra feedback. Det er derfor vigtigt, at det samme command contract kan anvendes af en engineer, en test, en pipeline og en agent.
+
+transition: Men før vi går videre – hvor står vi med de otte problemer?
+-->
+
+---
+layout: default
+class: navigator-slide problems-slide dark-slide
+clicks: 1
+---
+
+<div class="kicker">AGENT WORKFLOWS · RECAP</div>
+
+# Eight problems <span class="accent">we hit with agents</span>
+
+<SkillProblemList recap :solved="['P8']" />
+
+<div class="slide-id">21B</div>
+
+<!--
+Så er vi allerede kommet rigtig langt! ;-)
+Lad os lige vende tilbage til de otte problemer fra starten.
+
+[CLICK]
+P8 – agenten kender ikke vores platform (og vores domæne) – er løst. Med MCP har agenten B&R-viden, og med AS CLI kan den bygge, simulere og validere PLC-koden selv. Loopet er lukket. 
+
+transition: Jeg mener at vi kan løse de resterende 7 problemer med skills og den måde vi bruger dem på.
 -->
 
 ---
@@ -1435,42 +1427,24 @@ class: skills-slide dark-slide
 
 <SkillsEmbed />
 
-<div class="slide-id">21</div>
+<div class="slide-id">22</div>
 
 <!--
 Hvis man kender skills.sh lavet af vercel, så ved man at der findes rigtig mange skills og at de er tilgængelige for langt de fleste agenter. 
 
 Mange af dem er <b>ligeså relevante</b> for et automationsprojekt som for altmuligt andet. Og bruger man <b>DevOps principper</b>, så behøver man ikke at opfinde den dybe tallerken igen. Der er rigtig gode skills til alle de forskellige faser.
 
-Det er supernemt at installere med npx kommandoen direkte fra dit harness.
+Men det er en jungle!
 
-De mest populære skils er:
-vis <b>grill-with-docs</b>
+Men der findes heldigvis software-udviklere der langt dygtigere en mig, og som har udviklet komplette skills-set som kan assistere os med alt den tunge filosofi og de gode principper.
 
-transition: Lad os se, hvordan tooling, guardrails og skills hænger sammen i ét loop.
--->
+<b>Superpowers: Autonomt skillset der ikke kræver meget viden for at bruge. Agenten finder selv ud af at loade de relevante skills, men vi mister kontrollen</b>
 
----
-layout: default
-class: feedback-slide dark-slide
----
+<b>Addy Osmani: Rettet mod web-udvikling og performance optimering. Nemt og overskueligt, men passer ikke så godt til vores principper i Automations branchen som andre skills</b>
 
-<div class="kicker">EXECUTABLE FEEDBACK · 03 MIN</div>
+<b>Matt Pocock: Komplet skill-set fra start til slut. Kræver mere viden om software udviklingsprincipper og AI-agenternes svagheder, men lader os selv styre processen. Det kan føles mere manuelt, men det åbner samtidigt op for at man kan automatisere det, og stadig stole på resultatet</b>
 
-# Close the industrial<br><span class="accent">engineering loop</span>
-
-<AutomationStudioAgent />
-
-<div class="slide-id">22</div>
-
-<!--
-Et agentforslag er først værdifuldt, når vi kan lukke loopet helt. Før loopet kan handle, skal det have domænekontekst: projektstruktur, produkt- og versionsviden, regler og intent. Projektet skal derefter kunne bygges reproducerbart. Vi skal kunne starte en kontrolleret simulation, stimulere en tilstand, observere variable og logbook og sammenligne resultatet med et krav.
-
-På sliden ses guardrails via instructions og skills, derefter research via AS-HELP, BR-COMMUNITY, GitHub og den officielle, cloud-baserede B&R MCP. Automation Studio læser og skriver kode gennem Main.st-editoren, mens as bygger, simulerer, læser variable og læser logbook.
-
-DevOps udfører en kendt sekvens deterministisk. Agenten vælger næste afgrænsede handling ud fra feedback. Det er derfor vigtigt, at det samme command contract kan anvendes af en engineer, en test, en pipeline og en agent.
-
-Transition: Og skills er ikke kun teknik og værktøjer. Nogle af de mest populære skills handler om, hvordan man arbejder – fra idé til PR.
+transition: Og skills er ikke kun teknik og værktøjer. Nogle af de mest populære skills handler om, hvordan man arbejder – fra idé til PR.
 -->
 
 ---
@@ -1629,7 +1603,7 @@ class: mflow-slide dark-slide
 <div class="slide-id">23</div>
 
 <!--
-Et af de mest populære skill-repos på skills.sh er Matt Pococks "Skills for real engineers" (https://github.com/mattpocock/skills). Næsten ingen af hans skills handler om et bestemt værktøj – de lærer agenten <b>hvordan man arbejder</b>: de gode gamle software-principper, pakket som små skills man kan kombinere.
+Matt Pococks "Skills for real engineers" (https://github.com/mattpocock/skills). Næsten ingen af hans skills handler om et bestemt værktøj – de instruerer agenten i <b>hvordan man arbejder</b>: de gode gamle software-principper, pakket ind som små skills man kan kombinere.
 
 Det her er Matts "main flow" – fra idé til pull request – og for hvert skridt: hvilket problem løser det?
 
@@ -1643,11 +1617,24 @@ Første beslutning: Kan alle spørgsmål afklares på papir? Hvis ikke – f.eks
 [CLICK]
 Anden beslutning: Er det større end én session – kan det ikke løses inden for én smart zone? Hvis ja: /to-spec lægger planen i issue trackeren, og /to-tickets skærer den op i <b>vertikale slices</b> – tracer bullets gennem hele stakken. Det kommer vi tilbage til om lidt.
 
-[CLICK]
-Og hvis idéen er så stor og tåget, at man ikke engang kan se vejen – et greenfield-projekt eller en kæmpe feature? Så starter man med /wayfinder i stedet for /grill-with-docs. Den tegner et fælles <b>kort</b> af beslutnings-tickets i issue trackeren og løser dem én ad gangen – beslutninger, ikke leverancer. Når tågen er løftet, hopper man ind på hovedsporet ved /to-spec.
+En specification eller PRD indeholder selve problemet: <br>
+<b>1. Løsningen set fra en brugers synspunkt </b> <br>
+<b>2. User stories </b> <br>
+<b>3. Implementation descisions og testing descisions </b> <br>
+<b>4. Out of scope </b> <br>
+
+En ticket indeholder:<br>
+<b>1. Et konkret delelement</b><br>
+<b>2. Accept kriterier</b><br>
+<b>3. Blokeres af? Hvornår i fasen skal den løses?</b><br>
+
+<b>Make the change easy, then make the easy change!</b>
 
 [CLICK]
-<b>BUILD-fasen</b>: Var svaret nej – det passer i én session – så går man direkte til /implement i samme vindue. Ellers får hver ticket et frisk context window, og her er den sidste beslutning: Vil du selv styre byggeriet? Så kører du /implement én ticket ad gangen med /clear imellem. Vil du hellere orkestrere end køre hver ticket selv? Så tager /implement-spec hele spec'en: den læser ticketsene som en task graph, kører implementer-subagenter parallelt på alle tickets, hvis blockers er løst, og samler det på én integration branch.
+Og hvis idéen er så stor, at selve planlægningen ikke kan ske i en session, fordi ukendte beslutninger resulterer i nye retninger, så starter man med /wayfinder i stedet for /grill-with-docs. Den tegner et fælles <b>map (brain storm)</b> af beslutnings-tickets i issue trackeren og løser dem én ad gangen inden man laver en PRD /to-spec of tickets /to-tickets.
+
+[CLICK]
+<b>BUILD-fasen</b>: Var svaret nej – det passer i én session – så kan man sagtens gå direkte til /implement i samme vindue. Det kunne man sådanset også inden grill-me hvis det er en meget lille ændring. Ellers får hver ticket et frisk context window, og her er den sidste beslutning: Vil du selv styre udviklingen? Så kører du /implement én ticket ad gangen med /clear eller en ny session imellem. Vil du hellere orkestrere end køre hver ticket selv? Så tager /implement-spec hele spec'en: den læser ticketsene som en task graph, kører implementer-subagenter parallelt på alle tickets, hvis blockers er løst, og samler det på én integration branch.
 
 [CLICK]
 <b>VERIFY + SHIP</b>: Uanset hvilken vej man tog, ender alle i samme spor. Alle veje bygger via /tdd – red, green, refactor – og afslutter med /code-review på to akser: følger det vores standarder, og gør det det spec'en siger? (/implement reviewer pr. ticket, /implement-spec kører ét review over hele integration branchen.) /pr former pull requesten med evidens og en vurdering af risikoen: one-way eller two-way door. Så kommer <b>gaten</b>: Er CI grøn, og godkender et menneske? Hvis nej, tilbage til /tdd. Hvis ja, merge. /retro bagefter forbedrer miljøet: mekaniske fejl bliver til deterministiske checks, vurderinger bliver til coding standards.
@@ -1708,95 +1695,6 @@ Hardware er simuleret i ARsim fra dag ét og rigtig til FAT. Hver ticket kan bev
 
 <b>Fundamentet under alle tre søjler: forudsigeligt output, nem validering og hurtig deployment.</b> Det er det, vi får ud af det hele. Samme proces giver samme kvalitet hver gang. Små, afgrænsede ændringer med deres egen test er nemme at reviewe og validere. Og når hver slice virker hele vejen igennem, kan den merges og deployes, så snart den er grøn.
 
-transition: Skills og guardrails styrer agenten – men hvad afgør, om resultatet må gå videre?
--->
-
----
-layout: default
-class: enforcement-slide
----
-
-<div class="kicker">TRUST · 03 MIN</div>
-
-# Steering guides.<br><span class="accent">Gates decide.</span>
-
-<div class="control-compare">
-  <div class="steering-side" v-click>
-    <div class="control-head"><mdi-sign-direction /><span>STEERING / GUARDRAILS</span></div>
-    <div class="control-signal probability"><i></i><i></i><i></i><i></i><i></i></div>
-    <ul>
-      <li>Instructions + examples</li>
-      <li>Plans + retrieved context</li>
-      <li>Influences the next action</li>
-      <li>Can drift in noisy context</li>
-    </ul>
-    <small>PROBABILISTIC GUIDANCE</small>
-  </div>
-  <div class="enforcement-side" v-click>
-    <div class="control-head"><mdi-shield-lock-outline /><span>DETERMINISTIC ENFORCEMENT</span></div>
-    <div class="control-signal gate"><span>INPUT</span><i></i><b>PASS / BLOCK</b></div>
-    <ul>
-      <li>Compiler + schemas / types</li>
-      <li>Tests + policy checks</li>
-      <li>Permissions + CI gates</li>
-      <li>Returns an enforceable verdict</li>
-    </ul>
-    <small>REPRODUCIBLE ENCODED CRITERION</small>
-  </div>
-</div>
-
-<div class="control-bottom" v-click>
-  <div><span>USE STEERING</span><b>to guide the trajectory</b></div>
-  <mdi-arrow-right />
-  <div><span>USE GATES</span><b>to decide whether output may proceed</b></div>
-</div>
-
-<div class="final-formula" v-click>
-  <span>CONTEXT</span><i>+</i><span>ACTION</span><i>+</i><span>EVIDENCE</span><i>+</i><span>ACCOUNTABILITY</span><b>= AGENTIC ENGINEERING</b>
-</div>
-
-<div class="slide-id">24</div>
-
-<!--
-Jeg tror alle har forstået at guardrails styrer og guider workflowet, mens tests er deterministiske fixpunkter (gates) der holder agenten igang indtil de er opfyldt.
-
-Instructions og guardrails styrer en probabilistisk model. De er vigtige, men de er adfærdsvejledning - ikke enforcement.
-
-Deterministiske tools kører uafhængigt af agentens opmærksomhed: compiler, schemas, permissions, architecture checks og blocking tests. Det betyder ikke, at checket er komplet eller at testen nødvendigvis er rigtig. Mennesker skal stadig reviewe test-oraklet.
-
-Pull requesten samler requirement, diff, testresultater, assumptions, unresolved risk og reproduktionskommandoer. Build, static checks og behavior tests blokerer. En kompetent person accepterer de strategiske valg og release.
-
-Tests er agentens sensorsystem - Mads går i dybden efter pausen. Husk to typer: <b>produkt-tests</b> (virker maskinen som krævet?) og <b>agent-evaluering</b> (fulgte agenten workflowet, brugte den de rigtige tools, stoppede den ved usikkerhed?). Vi har brug for begge.
-
-Transition: Tilbage til vores feature request - lad os samle byggestenene i tre workflows, der gør ændringen afgrænset og verificerbar.
--->
-
----
-layout: default
-class: planning-slide dark-slide
----
-
-<div class="kicker">WORKFLOWS · 04 MIN</div>
-
-# Three workflows<br><span class="accent">everyone needs</span>
-
-<AgentWorkflow />
-
-<div class="slide-id">25</div>
-
-<!--
-"Recover efter en aksefejl" lyder som en opgave, men det er ikke en specifikation. Agenten kan researche eksisterende kode og søge viden. Men intention og trade-offs skal tilbage til os så vi kan tage stilling.
-
-Her er et eksempel på hvordan et fuldt workflow kunne se ud der leder direkte til det Mads vil fortælle om efter pausen:
-
-Den første workflow handler om at få den rigtige opgave beskrevet. 
-
-Den anden kan være fuldt ud aftomatisk, når den er afgrænset, isoleret og har vundet vores tillid. Rækkefølgen følger Matt Pococks /implement-spec: hver ticket bygges test-first med /tdd i sit eget worktree, merges ind på én integration branch, og først når alt er grønt, kører én /code-review på hele branchen – standarder og spec. Test før review: den dyre reviewer skal ikke bruge tokens på kode, der ikke virker. Til sidst markerer agenten PR'en klar med /pr: evidens før/efter og merge danger – one-way eller two-way door.
-
-Den sidste handler om validering og optimering af systemet. PR'en er evidenspakken: vi tjekker at testene faktisk beviser intentionen, ser evt. på maskinen, og tager den ansvarlige beslutning om at merge. Bagefter kører /retro: fejl agenten lavede bliver til deterministiske checks (lint, CI), vurderinger bliver til coding standards til revieweren. Det er "agent evaluation" – næste kørsel bliver bedre.
-
-Og dermed er vi tilbage ved spørgsmålet fra starten: Agenten implementerer – men specifikationen, testene og godkendelsen bliver hos os. De otte problemer forsvinder ikke, men hvert af dem har nu et fast sted i workflowet.
-
 transition: Korte spørgsmål - derefter PAUSE 13.15-13.30.
 -->
 
@@ -1847,7 +1745,7 @@ class: devops-cover ai-workshop-cover dark-slide
   <div><span>04</span><b>RELEASE</b><small>reviewable change</small></div>
 </div>
 
-<div class="slide-id">27</div>
+<div class="slide-id">25</div>
 
 <!--
 "Jeg hedder Mads Andersen og har arbejdet næsten 8 år hos B&R.
@@ -1930,7 +1828,7 @@ class: devops-intro-slide dark-slide
 <div class="devops-intro-note">DevOps covers many practices and disciplines.
 Today we focus on the software delivery flow: <strong>Code → Build → Test → Deploy.</strong></div>
 
-<div class="slide-id">28</div>
+<div class="slide-id">26</div>
 
 <!--
 Title: What is DevOps
@@ -2037,7 +1935,7 @@ class: old-way-slide dark-slide
   <blockquote><strong>If AI helps us create 10&times; more changes, we need a way to verify 10&times; more changes.</strong></blockquote>
 </div>
 
-<div class="slide-id">29</div>
+<div class="slide-id">27</div>
 
 <!--
 Lad os prøve at kigge på hvordan softwarelevering ofte har fungeret historisk.
@@ -2179,7 +2077,7 @@ class: devops-pipeline dark-slide
   <strong>Monitor what happened. Feed the next change.</strong>
 </div>
 
-<div class="slide-id">30</div>
+<div class="slide-id">28</div>
 
 <!--
 Continuous Integration: hver ændring bygges, testes og verificeres, mens den stadig er lille. Hvis en agent laver 20 ændringer om dagen, gennemgår vi dem ikke manuelt - feedback skal ligge tæt på ændringen.
@@ -2263,7 +2161,7 @@ class: tooling-matters-slide dark-slide
   <small>The capability must also be exposed programmatically.</small>
 </div>
 
-<div class="slide-id">31</div>
+<div class="slide-id">29</div>
 
 <!--
 Vi har nu snakket om CI og CD.
@@ -2413,7 +2311,7 @@ class: as-cli-intro-slide dark-slide
   </div>
 </div>
 
-<div class="slide-id">32</div>
+<div class="slide-id">30</div>
 
 <!--
 KORT (ca. 1 min) - Lars viste as CLI fra agentens side. Det er præcis det samme værktøj, pipelinen bruger.
@@ -2444,7 +2342,7 @@ class: factory-slide dark-slide
   <strong>A programmatic interface enables automated workflows. <span class="accent">The human still owns the merge.</span></strong>
 </div>
 
-<div class="slide-id">33</div>
+<div class="slide-id">31</div>
 
 <!--
 Når Automation Studio kan styres programmatisk, åbner det for noget der rækker ud over en klassisk pipeline.
@@ -2506,7 +2404,7 @@ class: as-cli-demo-slide dark-slide
   <strong>Protects quality. Builds confidence. Catches issues early.</strong>
 </div>
 
-<div class="slide-id">34</div>
+<div class="slide-id">32</div>
 
 <!--
 KORT VERSION (ca. 3 min)
@@ -2541,7 +2439,7 @@ class: machine-demo-slide dark-slide
   <BottleConveyor state="running" :count="42" />
 </div>
 
-<div class="slide-id">35</div>
+<div class="slide-id">33</div>
 
 <!--
 Indtil nu har vi kigget på as CLI som et softwareprojekt.
@@ -2667,7 +2565,7 @@ class: hmi-testing-slide dark-slide
   <p>Start machine &bull; Change recipe &bull; Acknowledge alarm &bull; Verify status indication</p>
 </div>
 
-<div class="slide-id">36</div>
+<div class="slide-id">34</div>
 
 <!--
 Den sidste demo handler om noget som traditionelt har været svært at automatisere.
@@ -2766,7 +2664,7 @@ class: devops-mountain-slide dark-slide
   <b>Success comes from taking the next step, not from reaching the summit immediately.</b>
 </div>
 
-<div class="slide-id">37</div>
+<div class="slide-id">35</div>
 
 <!--
 The goal of DevOps is not to build a perfect CI/CD system overnight.
@@ -2816,7 +2714,7 @@ class: working-in-progress dark-slide
   <p>Do you have suggestions for our next priorities?</p>
 </div>
 
-<div class="slide-id">38</div>
+<div class="slide-id">36</div>
 
 <!--
 
@@ -2882,6 +2780,10 @@ layout: default
 class: questions-slide dark-slide
 ---
 
+<script setup>
+const qrSrc = `${import.meta.env.BASE_URL}qr-event-site.svg`
+</script>
+
 <div class="kicker">CLOSING · OPEN DISCUSSION</div>
 
 # Questions?
@@ -2890,14 +2792,20 @@ class: questions-slide dark-slide
   <div class="questions-mark" aria-hidden="true"><span>OPEN FLOOR</span><b>?</b></div>
   <div class="questions-hero-copy">
     <span>OVER TO YOU</span>
-    <strong>What should we explore next?</strong>
-    <p>What do you think?</p>
+    <strong>Open questions &amp; discussion</strong>
+    <p>Agents, MCP, as CLI, DevOps &ndash; ask anything.</p>
   </div>
 </div>
 
+<a class="questions-qr" href="https://brdk-public.github.io/EventAiAndDevOps/" target="_blank" rel="noreferrer">
+  <img :src="qrSrc" alt="QR code linking to brdk-public.github.io/EventAiAndDevOps" />
+  <span>SLIDES + MATERIALS</span>
+  <small>brdk-public.github.io/EventAiAndDevOps</small>
+</a>
+
 <div class="questions-footer"><span>THANK YOU</span><i></i><b>B&amp;R INDUSTRIAL AUTOMATION &middot; AGENTIC ENGINEERING + DEVOPS</b></div>
 
-<div class="slide-id">39</div>
+<div class="slide-id">37</div>
 
 ---
 layout: default
@@ -3708,5 +3616,93 @@ Under det hele kører to skills: /domain-modeling holder GLOSSARY og ADR'er opda
 
 Spørgsmål: klik på en vilkårlig boks for detaljerne. Vælger man en anden gren i popup'en, følger fjernbetjeningen den nye vej. RESET sender os tilbage.
 
-transition: Korte spørgsmål - derefter PAUSE 13.15-13.30.
+transition: Skills og guardrails styrer agenten – men hvad afgør, om resultatet må gå videre?
+-->
+
+---
+layout: default
+class: enforcement-slide
+---
+
+<div class="kicker">TRUST · 03 MIN</div>
+
+# Steering guides.<br><span class="accent">Gates decide.</span>
+
+<div class="control-compare">
+  <div class="steering-side" v-click>
+    <div class="control-head"><mdi-sign-direction /><span>STEERING / GUARDRAILS</span></div>
+    <div class="control-signal probability"><i></i><i></i><i></i><i></i><i></i></div>
+    <ul>
+      <li>Instructions + examples</li>
+      <li>Plans + retrieved context</li>
+      <li>Influences the next action</li>
+      <li>Can drift in noisy context</li>
+    </ul>
+    <small>PROBABILISTIC GUIDANCE</small>
+  </div>
+  <div class="enforcement-side" v-click>
+    <div class="control-head"><mdi-shield-lock-outline /><span>DETERMINISTIC ENFORCEMENT</span></div>
+    <div class="control-signal gate"><span>INPUT</span><i></i><b>PASS / BLOCK</b></div>
+    <ul>
+      <li>Compiler + schemas / types</li>
+      <li>Tests + policy checks</li>
+      <li>Permissions + CI gates</li>
+      <li>Returns an enforceable verdict</li>
+    </ul>
+    <small>REPRODUCIBLE ENCODED CRITERION</small>
+  </div>
+</div>
+
+<div class="control-bottom" v-click>
+  <div><span>USE STEERING</span><b>to guide the trajectory</b></div>
+  <mdi-arrow-right />
+  <div><span>USE GATES</span><b>to decide whether output may proceed</b></div>
+</div>
+
+<div class="final-formula" v-click>
+  <span>CONTEXT</span><i>+</i><span>ACTION</span><i>+</i><span>EVIDENCE</span><i>+</i><span>ACCOUNTABILITY</span><b>= AGENTIC ENGINEERING</b>
+</div>
+
+<div class="slide-id">B11</div>
+
+<!--
+Jeg tror alle har forstået at guardrails styrer og guider workflowet, mens tests er deterministiske fixpunkter (gates) der holder agenten igang indtil de er opfyldt.
+
+Instructions og guardrails styrer en probabilistisk model. De er vigtige, men de er adfærdsvejledning - ikke enforcement.
+
+Deterministiske tools kører uafhængigt af agentens opmærksomhed: compiler, schemas, permissions, architecture checks og blocking tests. Det betyder ikke, at checket er komplet eller at testen nødvendigvis er rigtig. Mennesker skal stadig reviewe test-oraklet.
+
+Pull requesten samler requirement, diff, testresultater, assumptions, unresolved risk og reproduktionskommandoer. Build, static checks og behavior tests blokerer. En kompetent person accepterer de strategiske valg og release.
+
+Tests er agentens sensorsystem - Mads går i dybden efter pausen. Husk to typer: <b>produkt-tests</b> (virker maskinen som krævet?) og <b>agent-evaluering</b> (fulgte agenten workflowet, brugte den de rigtige tools, stoppede den ved usikkerhed?). Vi har brug for begge.
+
+Transition: Tilbage til vores feature request - lad os samle byggestenene i tre workflows, der gør ændringen afgrænset og verificerbar.
+-->
+
+---
+layout: default
+class: planning-slide dark-slide
+---
+
+<div class="kicker">WORKFLOWS · 04 MIN</div>
+
+# Three workflows<br><span class="accent">everyone needs</span>
+
+<AgentWorkflow />
+
+<div class="slide-id">B12</div>
+
+<!--
+"Recover efter en aksefejl" lyder som en opgave, men det er ikke en specifikation. Agenten kan researche eksisterende kode og søge viden. Men intention og trade-offs skal tilbage til os så vi kan tage stilling.
+
+Her er et eksempel på hvordan et fuldt workflow kunne se ud der leder direkte til det Mads vil fortælle om efter pausen:
+
+Den første workflow handler om at få den rigtige opgave beskrevet. 
+
+Den anden kan være fuldt ud aftomatisk, når den er afgrænset, isoleret og har vundet vores tillid. Rækkefølgen følger Matt Pococks /implement-spec: hver ticket bygges test-first med /tdd i sit eget worktree, merges ind på én integration branch, og først når alt er grønt, kører én /code-review på hele branchen – standarder og spec. Test før review: den dyre reviewer skal ikke bruge tokens på kode, der ikke virker. Til sidst markerer agenten PR'en klar med /pr: evidens før/efter og merge danger – one-way eller two-way door.
+
+Den sidste handler om validering og optimering af systemet. PR'en er evidenspakken: vi tjekker at testene faktisk beviser intentionen, ser evt. på maskinen, og tager den ansvarlige beslutning om at merge. Bagefter kører /retro: fejl agenten lavede bliver til deterministiske checks (lint, CI), vurderinger bliver til coding standards til revieweren. Det er "agent evaluation" – næste kørsel bliver bedre.
+
+Og dermed er vi tilbage ved spørgsmålet fra starten: Agenten implementerer – men specifikationen, testene og godkendelsen bliver hos os. De otte problemer forsvinder ikke, men hvert af dem har nu et fast sted i workflowet.
+
 -->
