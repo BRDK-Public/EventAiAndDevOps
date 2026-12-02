@@ -66,7 +66,7 @@ layout: cover
 Introduktion af os selv.
 Vi har arbejdet med AI de seneste 2,5 år, hvor vi er nu.
 
-Vi har valgt at lave et event med både AI og DevOps fordi vi <b>ser mange synergier.</b> 
+Vi har valgt at tale om både AI og DevOps fordi vi <b>ser mange synergier.</b> 
 AI tilbyder et helt nyt niveau af produktivitet mens DevOps sikrer kvaliteten. De to ting går hånd i hånd i vores øjne.
 
 Vi fornemmer også at både AI og DevOps er emner der deler vandende. <b>AI er overalt</b>. Det er facinerende hvad det kan bruges til. Der er meget hype og det er helt naturligt at have <b>en sund skepsis</b>. For det er jo trods alt ikke magi!
@@ -75,7 +75,11 @@ DevOps introducerer <b>en masse regler og struktur</b>. Nogen ser det som religi
 
 Med konceptet Agentic Engineering vil vi forene dem og forhåbentligt <b>vise det bedste af begge verdener!</b> 
 
-Hvis der findes en standard, så brug den! Lad værre med at opfinde den dybe tallerken igen. Det har været vores mantra altid. PackML og ISA 88 for software architecture. OpcUa for communication. PLCOpen for safety og motion osv. DevOps er på mange måder blevet standarden for AI når det kommer til software udvikling. Derfor vil vi ikke skabe vores egen praksis for brugen af AI. Vi vil kunne integrere standarder og værktøjer der allerede findes og virker!
+Billedet (Gemini Nov 2025):
+2023 - 2024: Året for AI assistenter
+2025 - Året for AI Agenter
+2026 - Året for Agentic AI
+2027 - Året for Proactive AI? Grok Bot, OpenAI dot og Claude Duet. I stedet for HITL bliver det i højere grad HOTL
 -->
 
 ---
@@ -140,6 +144,64 @@ Pause kl. 13.15–13.30 mellem de to workshops. Spørgsmål og diskussion kl. 14
 
 ---
 layout: default
+class: light-grid
+---
+
+<div class="kicker">WHY THIS TALK · 03 MIN</div>
+
+# Just another<br><span class="accent">AI Talk?</span>
+
+<div class="split-verdicts">
+  <div class="verdict no" v-click>
+    <div class="verdict-head"><mdi-alert-circle-outline /> THE PROBLEMS IN OUR INDUSTRY</div>
+    <div class="verdict-row"><b>Proprietary software</b><span>Closed tools and formats the LLM has never seen</span></div>
+    <div class="verdict-row"><b>Unknown domain</b><span>OT knowledge is missing from the training data</span></div>
+    <div class="verdict-row"><b>A new mindset</b><span>A completely new way of developing OT software</span></div>
+  </div>
+  <div class="verdict yes" v-click>
+    <div class="verdict-head"><mdi-lightbulb-on-outline /> THE QUESTIONS WE WILL ANSWER</div>
+    <div class="verdict-row"><b>Learn from IT</b><span>What can we reuse from IT and DevOps?</span></div>
+    <div class="verdict-row"><b>Standards</b><span>Does one exist, or do we build our own?</span></div>
+    <div class="verdict-row"><b>The future</b><span>Is software dead, or only starting to live?</span></div>
+  </div>
+</div>
+
+<div class="bottom-statement" v-click>
+  Not a talk about AI. <strong>A talk about everything around it.</strong>
+</div>
+
+<div class="slide-id">03</div>
+
+<!--
+
+Intro: Er det bare endnu et AI-foredrag? Nej – i dag snakker vi ikke om AI i sig selv, men om alt det der omgiver det. Modellerne er der allerede og de virker fantastisk; udfordringen er at få dem til at virke ligeså fantastisk i vores domæne.
+
+[CLICK]
+PROBLEMERNE
+
+- <b>Proprietær software:</b> LLM'erne er ikke trænet i at arbejde med vores software, da det er closed source. Både vores udviklingsmiljø, men også de maskiner der udvikles i det. 
+
+- <b>Ukendt domæneviden (for LLM'en):</b> Det er typisk niche områder. Hvordan en trykmaskine eller en støbemaskine virker er ikke generel viden.
+
+- <b>En helt ny måde at tænke softwareudvikling i OT:</b> Vi er vandt til manuelle processer. Ingen versionsstyring, ingen automatiske tests, ingen rigtig simulering. Vi har den fysiske verden at tage højde for også  
+
+[CLICK]
+LØSNINGER
+
+- <b>Hvad kan vi lære fra IT?</b> IT er meget bedre stillet og har derfor et kæmpe forspring. Hvad kan vi adoptere nu hvor maskinerne bliver langt mere teknologiske og en onsite FAT ikke længere er nok til at validere hele maskinen?
+
+- <b>Findes der en standard, eller skal vi udvikle vores egen?</b> I B&R har det måske altid været et af vores mantraer; hvis der findes en standard, så brug den. Det har vi gjort med software arkitektur, hvor vi altid bruger packML og ISA88 til at bryde maskinen ned i mechatroniske enheder og synkronisere dem, men vi bruger også standard OpcUa til kommunikation og PLCopen til både safety og motion. DevOps er på mange måder blevet standarden for AI når det kommer til software udvikling. Derfor vil vi ikke skabe vores egen praksis for brugen af AI. Vi vil kunne integrere standarder og værktøjer der allerede findes og virker!
+
+- <b>Hvad med fremtiden? Er software død, eller er det kun lige begyndt at leve?</b> Mange tror at software kun bliver noget maskiner skriver. Det er måske rigtigt, men AI er bare endnu et abstraktionslag, der gør at vi kan udvikle endnu vildere applikationer. Jeg synes personligt selv, at det er blevet meget sjovere og mere lærerigt at være ingeniør i dag, end det var for 5 år siden. Men det er selvfølgeligt min holdning. Og så er jeg nok glad for at jeg ikke er helt grøn fra universitetet i de her tider, for forventningerne til software har aldrig været højere og tiden til at udvikle dem aldrig været kortere. Så det er en stejl læringskurve der stadig accelererer.  
+
+[CLICK]
+Ikke et foredrag om AI – men om alt det omkring det. Stil endelig spørgsmål undervejs.
+
+Transition: Lad os se på, hvordan DevOps og Agentic Engineering supplerer hinanden.
+-->
+
+---
+layout: default
 class: dark-slide loop-slide
 ---
 
@@ -200,7 +262,7 @@ class: dark-slide loop-slide
 
 <!--
 [CLICK]
-<b>DevOps er en fremgangsmåde med forskellige stadier</b> ens software skal igennem. Hvert stadie sætter nogle krav der sikrer at næste stadie bliver en success. De skal enten <b> manuelt udføres eller manuelt bringes videre</b>. Hvis kravene ikke opfyldes grundigt nok, har workflowet ingen reel værdi. Derfor kan det for nogle godt virke rigidt og tungt - selvom det er en nødvendighed for at levere høj kvalitet.
+<b>DevOps er en arbejdsform, hvor softwaren løbende bevæger sig gennem et kredsløb af faser</b> – fra planlægning til drift og tilbage igen. Hver fase stiller krav, der sikrer, at den næste fase lykkes. Noget er automatiseret, f.eks. build og test, men <b>mange trin kræver stadig menneskelig indsats eller godkendelse</b>. Hvis kravene ikke overholdes grundigt, mister processen sin reelle værdi. Derfor kan DevOps virke rigidt og tungt for nogle, selvom det er nødvendigt for at levere høj kvalitet.
 
 [CLICK]
 
@@ -256,33 +318,32 @@ class: dark-slide cycletime-slide
 <div class="slide-id">05</div>
 
 <!--
-Lad os prøve at kigge på hvordan investeringen af en persons tid kunne se ud under en udviklingsfase:
+Lad os prøve at kigge på hvordan investeringen af en persons tid kunne se ud under implementeringen af en ny feature på en maskine:
 
 [CLICK]
-<b>Øverst: Uden DevOps:</b> Man springer hurtigt over plan og design. Vi går i gang fra dag ét. Det er pisse spændende det her! 
+<b>Øverst: Uden DevOps:</b> Vi får en request og går i gang med det samme. Det er pisse spændende det her! Hvorfor skulle vi dog kigge på arkitekturen og måske refactor andet kode? Det tør vi slet ikke, der er jo ingen tests! Så hellere fortsætte med lappeløsninger.
 
-Vi bygger længe da specifikationerne ændrer sig konstant og softwaren er blevet kompleks. Måske skulle vi have grebet det anderledes an? Men nu er det for sent! 
+Vi bygger længe da specifikationerne ændrer sig konstant og softwaren er blevet kompleks. Måske skulle vi have grebet det smartere an? Men nu er det for sent! 
 
-Tiden er brugt og deadline er kommet, vi deployer hvad vi har. 
+Tiden er for længst brugt, vi deployer hvad vi har. Der er ingen tests, så fremtidige ændringer kan også ødelægge denne feature.
 
 Regningen kommer efter release som bugfix. Man ved aldrig hvornår man rammer et acceptabelt stadie og prisen er derfor uforudsiglig!
 
 [CLICK]
 <b>I midten: Med DevOps:</b> Det er udfra ovenstående at DevOps er en nødvendighed. Men i OT er det ofte for dyrt at implementere til små / mellemstore oneoff projekter. Og alle projekter starter jo som oneoff projekter indtil man bygger maskine nummer 2 :-).   
 
-Ordentlig planlægning og design koster tid, men er hele fundamentet for udvikling og test af god kvalitet. Bugfix minimeres, og der er allerede vundet tid, samt den endelige kost er mere forudsigelig. Det er tit bare svært at argumentere for den ekstra investering up-front
+Ordentlig planlægning og design koster tid, men er hele fundamentet for levering af god kvalitet, samt levering til tiden og uden at vi ødelægger noget andet. 
+
+Bugfix minimeres, og der er allerede vundet tid, samt den endelige kost er mere forudsigelig. Det er tit bare svært at argumentere for den ekstra investering up-front. Man budgeterer ikke med fejl, så selvom alle ved at det er langt billigere at fange dem tidligt (inden de ender i en fysisk maskine), så sparer man det måske væk alligevel.
 
 [CLICK]
-<b>Nederst: AgentOps:</b> Investeringen af tid flytter endnu frem i processen. Agenterne har ingen hukommelse eller indforstået viden om "best practise". Alt skal defineres meget eksplicit for at undgå misforståelser. Workflows og instruktioner skal være tip top og finpudsede. 
+<b>Nederst: AgentOps:</b> Investeringen af tid flytter endnu frem i processen. Agenterne har ingen hukommelse eller indforstået viden om "best practise", så man skal være meget mere omhyggelig når man designer sit system. Til gengæld kan man hurtigere prøve noget af, og smide det væk igen hvis det ikke virker, da udviklingen bliver en brøkdel. Måske endda 0 fordi processen ikke blokerer for at man kan lave noget andet imens. 
 
-Tilgengæld bliver udviklingen til en brøkdel. Måske endda 0 fordi processen ikke blokerer for at man kan lave noget andet imens. 
-Review og release-beslutning ligger stadig hos os. 
-
-<b>Den frigjorte tid er ikke nødvendigvis en gratis gevinst</b> - den kan investeres i bedre kontekst, bedre tests og bedre styring og beslutninger.
+<b>Den frigjorte tid er ikke nødvendigvis en gratis gevinst</b> - den kan investeres i bedre kontekst, bedre tests og bedre styring og beslutninger. Hvis vi geninvesterer tiden, kan vi får endnu højere kvalitet og samtidigt højere autonomi.
 
 For første gang i lang tid, bliver det muligt at øge kvaliteten markant uden at investere i markant flere ingeniører.
 
-Flere undersøgelser viser dog, at vi ikke bliver mere produktive med AI. For selvom vi kan reducere selve kodningen, så har det aldrig været dét der var flaskehalsen. Flaskehalsen har altid ligget i review og validering. Noget der i OT verdenen mest af alt har været en manuel og tung process. 
+Flere undersøgelser viser dog, at vi ikke bliver markant mere produktive med AI. For selvom vi kan reducere selve kodningen, så har det aldrig været dét der var flaskehalsen. Flaskehalsen har altid ligget i review og validering. Noget der i OT verdenen mest af alt har været en manuel og tung process. 
 
 Shift left tankegangen fra Agile handler om at flytte checks og validering hen som en del af specifikationen. Hvis vi på forhånd ved hvordan vi skal validere en ændring, så ved vores agent også hvordan den skal implementeres, så vores fysiske validering bliver hurtigere og med langt færre fejl. 
 
@@ -419,17 +480,17 @@ class: process-slide
 <div class="slide-id">07</div>
 
 <!--
-I mange år har "nogen" snakket om at IT og OT ville flyde sammen. Det har også tildels været rigtigt. Mange af de værktøjer der bruges i IT er nu også tilgængelige for OT. (Vi arbejder for AS i VS-Code og Docker. Vi ved godt vi ikke er der helt endnu) 
+I mange år har "nogen" snakket om at IT og OT ville flyde sammen. Det har også tildels været rigtigt. Mange af de værktøjer der bruges i IT er nu også tilgængelige for OT. Git, Docker, HMI i web.
 
 <b>Men siden AI er begyndt at blive en del af stacken, er IT virkeligt begyndt at "stikke af" igen.</b>
 
 Det er ikke fordi vi ikke besider de samme kompetencer i OT, men fordi IT og hele <b>opensource</b> tankegangen bare går rigtig stærkt.
 
-<b>LLM'erne er allerede trænet på uendeligt mange IT projekter</b>, mens OT næsten altid er closed source. Både hvad angåer selve automationsplatformen, men også det domæne I arbejder med. Hvordan virker en støbemaskine eller en trykmaskine?
+<b>LLM'erne er allerede trænet på uendeligt mange IT projekter</b>, mens OT næsten altid er closed source. Både hvad angåer selve automationsplatformen, men også det domæne vi arbejder med. 
 
-IT har allerede værktøjer og kontekst som en naturlig del af udviklingsmiljøet: Versionsstyring, APIs, CLIs og diagnostics. Modeller og agenter kan derfor hurtigt kobles på et eksisterende feedback-loop.
+IT har allerede værktøjer og kontekst som en naturlig del af udviklingsmiljøet: Versionsstyring, APIs, CLIs og diagnostics, MCP servere osv. Modeller og agenter kan derfor hurtigt kobles på et eksisterende feedback-loop.
 
-<b>Selvom vi besider de samme kompetencer</b> kan vi ikke harmle op med de inovationer der sker i IT lige nu
+<b>Selvom vi besider de samme kompetencer</b> kan vi ikke harmle op med de inovationer der sker i IT lige nu.
 
 I OT skal vi i højere grad selv udvikle de tilsvarende værktøjer og den kontekst, som AI kan arbejde med. OT har desuden fysiske konsekvenser, lange livscyklusser, hardware- og versionsafhængigheder, motion, safety og mindre standardiseret feedback. 
 
@@ -608,9 +669,7 @@ og et <b>overcomplete træningssæt</b> kan give modellen mere viden end den enk
 
 Oven i det kommer <b>løbende fine-tuning, evaluering og vedligeholdelse.</b> 
 
-<b>Vi låser os til én model,</b> selv om forskellige opgaver kræver forskellige modeller, og en 
-
-<b>B&R-hostet model</b> begrænser kundens valg af AI-leverendør og måske enda konflikter med kundens IP retningslinjer.
+<b>Vi låser os til én model,</b> selv om forskellige opgaver kræver forskellige modeller, og en <b>B&R-hostet model</b> begrænser kundens valg af AI-leverendør og måske enda konflikter med kundens IP retningslinjer.
 
 [CLICK]
 Hvad gør vi så?
@@ -661,7 +720,7 @@ class: takeaway-slide
 
 <!--
 Lad os slutte introen af med at opsummere:
-Hvorfor er det interressant? Hvorfor skal I investere jeres tid i AE?
+Hvorfor er det interressant? Hvorfor skal vi investere vores tid i AE?
 
 [CLICK]
 1. Man skal forstå at AI er det næste naturlige abstraktionslag. Dem der formår at bruge AI effektivt vil til enhver tid udkonkurerer dem der ikke gør! Vi bliver ikke arbejdsløse, vi flytter bare fokus op ad abstraktionsstigen. Ikke for at blive dovne, men for at kunne nå mere i en verden der forventer mere.
@@ -681,7 +740,6 @@ Hvorfor er det interressant? Hvorfor skal I investere jeres tid i AE?
 Jeg startede med at sige, at AI foredrag næsten altid lover guld og grønne skove og at det her skulle være anderledes??. Jeg beklager hvis det ikke er lykkedes indtil videre.
 
 [CLICK]
-Vi vil ikke garantere success. Vi vil fjerne de barrierer der kan stå i vejen for jeres success med AI og DevOps. 
 
 Transition: Slut med intro.
 -->
@@ -717,9 +775,6 @@ Inden vi springer til næste punkt på dagsordenen:
 
 - Spørgsmål til mig?
 
-1. Hvor mange af jer bruger AI-Agenter som et dagligt og uundværligt værktøj til sw-udvikling?
-2. Hvor mange af jer bruger DevOps principper i jeres sw-udvikling?
- 
 
 Det vigtigste er ikke AI-modellen eller agenten. Det er workflowet.
 
@@ -744,20 +799,20 @@ class: maturity-compare-slide dark-slide
 <!--
 Hvor gammelt er Vibe-coding begrebet? (februar 25)
 
-Et fenomen der opstod for ca. 1,5 år siden. Beskriv hvad du vil have og itterer indtil du er tilfreds.
+Et fenomen der opstod for snart 2 år siden. Beskriv hvad du vil have og itterer indtil du er tilfreds.
 
-Vibe coding kan være effektivt til læring og prototyper. Vi har selv vibecoded en hel del. Ikke på jeres maskiner selvfølgelig ;) Men til hurtige interne værktøjer, til POCs og til fejlfinding er der intet i vejen med bare at give den gas uden en plan.
+Vibe coding kan være effektivt til læring og prototyper. Vi har selv vibecoded en hel del. Ikke på vores kunders maskiner selvfølgelig ;) Men til hurtige interne værktøjer, til POCs og til fejlfinding er der intet i vejen med bare at give den gas uden en fastlagt og gennemarbejdet process.
 
-Men til rigtige maskiner der skal leve op til en masse krav, er det sjældent en god process.
+Men til rigtige maskiner der skal leve op til en masse krav, er det sjældent en god process i længden.
 
-Når vi sætter det op imod "Agentic Engineering", så er det for at synliggøre, at AI er ikke magi. Vi bliver nødt til at holde det i hånden hele tiden og eje processen. AI Agenter er ikke deterministiske (ligesom mennesker heller ikke er). De har brug for vejledning (i form af guardrailes)  og quality gates der tillader at processen må fortsætte.  
+Når vi sætter det op imod "Agentic Engineering", så er det for at synliggøre, at AI er ikke magi. Vi bliver nødt til at holde det i hånden hele tiden og eje processen. AI Agenter er ikke deterministiske (ligesom mennesker heller ikke er). De har brug for vejledning (i form af guardrailes) og vi har brug for quality gates der tillader at processen må fortsætte kun når vi tillader det.  
 
 Hvis man ikke styrer processen så mister man overblikket.
 
 På en maskine er "det ser rigtigt ud" ikke et successkriterie.
 I IT gør det måske ikke så meget om en hjemmeside er nede i 5 min., men i OT er det ikke ligemeget om der kommer metalspåner i appelsinjuicen.
 
-Transition: Så lad os gøre det konkret – med en rigtig maskine, hvor "det ser rigtigt ud" ikke er nok: vores appelsinjuice-fyldelinje.
+Transition: Så lad os gøre det konkret – med en rigtig maskine, hvor "det ser rigtigt ud" ikke er nok: vores fiktive Orange Juice machine.
 
 -->
 
