@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 
 from ascli import AsCli, AsCliResult, as_int, collect_log_entries
@@ -69,6 +70,23 @@ def test_06_runtime_logbook_has_no_errors(as_cli: AsCli):
 
 def test_07_packml_state_machine_ready(as_cli: AsCli):
     wait_for_all_modules_in_state(as_cli, STATE_STOPPED)
+
+
+def test_07b_hmi_packml_state_name_for_every_module(as_cli: AsCli):
+    for module_task in MODULE_TASKS:
+        name = str(as_cli.read_var("hmi.packmlState", task=module_task)).strip().strip("\"'")
+        print(f"\n{module_task}: hmi.packmlState = {name}", flush=True)
+        assert re.fullmatch(r"STATE_[A-Z]+", name), f"{module_task}:hmi.packmlState is not a PackML state name: {name!r}"
+
+
+def test_07c_hmi_packml_state_follows_start_and_stop(as_cli: AsCli):
+    wait_for_all_hmi_states(as_cli, "STATE_STOPPED")
+    write_main(as_cli, "hmi.startMachine", True)
+    wait_for_all_modules_in_state(as_cli, STATE_EXECUTE)
+    wait_for_all_hmi_states(as_cli, "STATE_EXECUTE")
+    write_main(as_cli, "hmi.stopMachine", True)
+    wait_for_all_modules_in_state(as_cli, STATE_STOPPED)
+    wait_for_all_hmi_states(as_cli, "STATE_STOPPED")
 
 
 def test_08_packml_start_and_stop_flow(as_cli: AsCli):
@@ -247,6 +265,34 @@ def machine_diagnostics(as_cli: AsCli) -> str:
 def _all_modules_in_state(as_cli: AsCli, expected_state: int) -> dict[str, int] | bool:
     states = module_states(as_cli)
     return states if all(state == expected_state for state in states.values()) else False
+
+
+def hmi_state_names(as_cli: AsCli) -> dict[str, str]:
+    return {
+        module_task: str(as_cli.read_var("hmi.packmlState", task=module_task)).strip().strip("\"'")
+        for module_task in MODULE_TASKS
+    }
+
+
+def wait_for_all_hmi_states(as_cli: AsCli, expected_name: str) -> dict[str, str]:
+    # The state text is written after em() in each task, so it can lag em.StateCurrent by a cycle.
+    last: dict[str, str] = {}
+
+    def _all_match() -> dict[str, str] | bool:
+        last.update(hmi_state_names(as_cli))
+        return dict(last) if all(name == expected_name for name in last.values()) else False
+
+    try:
+        names = as_cli.wait_until(
+            f"hmi.packmlState = {expected_name} in all modules",
+            _all_match,
+            timeout=STATE_TIMEOUT_SECONDS,
+        )
+        print(f"\nHMI PackML state names (expected {expected_name}): {names}", flush=True)
+        return names
+    except AssertionError as exc:
+        diag = "\n".join(f"- {task}: hmi.packmlState={name}" for task, name in last.items())
+        raise AssertionError(f"{exc}\n\n{diag}") from exc
 
 
 def read_counter(as_cli: AsCli) -> int:

@@ -14,6 +14,7 @@
     <BindingsSet refId="HD_LS1_contentNavigation" />
     <BindingsSet refId="HD_LS1_contentMain" />
     <BindingsSet refId="HD_LS1_contentHeader" />
+    <BindingsSet refId="HD_LS1_contentSDM" />
   </BindingsSets>
   <EventBindingsSets>
     <EventBindingsSet refId="HD_LS1_contentAlarmList" />

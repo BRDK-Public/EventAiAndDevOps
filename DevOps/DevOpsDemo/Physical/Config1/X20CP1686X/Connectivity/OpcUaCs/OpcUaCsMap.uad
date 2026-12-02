@@ -8,8 +8,21 @@
     <EngineeringUnitAliases />
   </Aliases>
   <Module Name="&lt;Default&gt;">
+    <Task Name="EM_Capper">
+      <Variable Name="hmi">
+        <Variable Name="packmlState" />
+      </Variable>
+    </Task>
     <Task Name="EM_Conveyo">
       <Variable Name="productionCycleCount" />
+      <Variable Name="hmi">
+        <Variable Name="packmlState" />
+      </Variable>
+    </Task>
+    <Task Name="EM_Filler">
+      <Variable Name="hmi">
+        <Variable Name="packmlState" />
+      </Variable>
     </Task>
     <Task Name="Main">
       <Variable Name="hmi" RecursiveEnable="2">

@@ -450,6 +450,37 @@ function Wait-ForAllModulesInState {
     }
 }
 
+function Read-HmiStateName {
+    param([string]$Task)
+
+    $result = Invoke-Cli -CliArgs @('var', 'read', 'hmi.packmlState', '--task', $Task)
+    if ($result.Exit -ne 0) { throw "var read hmi.packmlState for $Task failed with $($result.Exit): $($result.Out)" }
+    return "$(Get-CliValue -Payload $result.Json -Fallback $result.Out)".Trim().Trim('"').Trim("'")
+}
+
+# The state text is written after em() in each task, so it can lag em.StateCurrent by a cycle.
+function Wait-ForAllHmiStates {
+    param([Parameter(Mandatory = $true)][string]$ExpectedName)
+
+    $last = @{}
+    try {
+        return Wait-Until -Description "hmi.packmlState = $ExpectedName in all modules" -TimeoutSeconds $stateTimeoutSeconds -Predicate {
+            foreach ($task in $moduleTasks) { $last[$task] = Read-HmiStateName -Task $task }
+            foreach ($task in $moduleTasks) {
+                if ($last[$task] -ne $ExpectedName) { return $false }
+            }
+            foreach ($task in $moduleTasks) {
+                Write-Host ('        {0,-12} | hmi.packmlState = {1}' -f $task, $last[$task]) -ForegroundColor DarkGray
+            }
+            return $true
+        }
+    }
+    catch {
+        $diag = ($moduleTasks | ForEach-Object { "- ${_}: hmi.packmlState=$($last[$_])" }) -join "`n"
+        throw "$($_.Exception.Message)`n`n$diag"
+    }
+}
+
 # ARsim leaves ar000loader (and the AR000 runtime) alive after 'sim stop' (loader stays).
 # Force-kill them so simulators don't accumulate across runs and wedge later AS inits.
 # This runner starts its own ARsim, so a clean slate is expected on a dev/test machine.
@@ -529,6 +560,30 @@ try {
 
     Test-Step 'PackML state machine ready' -Setup {
         Wait-ForAllModulesInState -ExpectedState $stoppedState | Out-Null       
+    }
+
+    Test-Step 'HMI PackML state name for every module' {
+        foreach ($task in $moduleTasks) {
+            $read = Invoke-Cli -CliArgs @('var', 'read', 'hmi.packmlState', '--task', $task)
+            if ($read.Exit -ne 0) { throw "var read hmi.packmlState for $task failed with $($read.Exit): $($read.Out)" }
+            $name = "$(Get-CliValue -Payload $read.Json -Fallback $read.Out)".Trim().Trim('"').Trim("'")
+            Write-Host ('        {0,-12} | hmi.packmlState = {1}' -f $task, $name) -ForegroundColor DarkGray
+            if ($name -notmatch '^STATE_[A-Z]+$') { throw "${task}:hmi.packmlState is not a PackML state name: '$name'" }
+        }
+    }
+
+    Test-Step 'HMI PackML state follows start and stop' {
+        Wait-ForAllHmiStates -ExpectedName 'STATE_STOPPED' | Out-Null
+
+        $start = Invoke-Cli -CliArgs @('var', 'write', 'hmi.startMachine', '--value', 'true', '--task', 'Main')
+        if ($start.Exit -ne 0) { throw "Start command failed with $($start.Exit): $($start.Out)" }
+        Wait-ForAllModulesInState -ExpectedState $executeState | Out-Null
+        Wait-ForAllHmiStates -ExpectedName 'STATE_EXECUTE' | Out-Null
+
+        $stop = Invoke-Cli -CliArgs @('var', 'write', 'hmi.stopMachine', '--value', 'true', '--task', 'Main')
+        if ($stop.Exit -ne 0) { throw "Stop command failed with $($stop.Exit): $($stop.Out)" }
+        Wait-ForAllModulesInState -ExpectedState $stoppedState | Out-Null
+        Wait-ForAllHmiStates -ExpectedName 'STATE_STOPPED' | Out-Null
     }
 
     Test-Step 'PackML start and stop flow' {
