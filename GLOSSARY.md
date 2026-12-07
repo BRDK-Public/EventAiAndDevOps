@@ -7,7 +7,7 @@ How work moves from a human intention to a proven change in the Automation Studi
 ### Factory
 
 **Software factory**:
-A system of agents that turns **Tickets** into pull requests carrying **Evidence**, on a **Runner** we choose. This project's factory has exactly one **Task** so far: the **Implementer task**.
+A system of agents that turns **Tickets** into pull requests carrying **Evidence**, on a **Runner** we choose. This project's factory runs two **Tasks**: the **Refiner task** and the **Implementer task**.
 _Avoid_: Dark factory, auto-dev, AFK pipeline
 
 **Task**:
@@ -24,6 +24,10 @@ _Avoid_: Build server, host, box
 
 ### Work items
 
+**Idea**:
+A GitHub issue describing a wanted change in its author's own words, before it is a **Ticket**.
+_Avoid_: Feature request, wish, draft ticket
+
 **Ticket**:
 A GitHub issue describing one narrow, testable behaviour change.
 _Avoid_: Task, story, job
@@ -32,7 +36,15 @@ _Avoid_: Task, story, job
 A **Ticket** a human has approved as fully specified for agent implementation; approval is what triggers the **Implementer task**.
 _Avoid_: Approved issue, agent issue
 
+**Impact**:
+What a **Ticket** will change once built, stated for operators and for reviewers, so the change can be judged before it is implemented.
+_Avoid_: Blast radius, change summary
+
 ### Tasks and brakes
+
+**Refiner task**:
+The **Task** that turns one **Idea** into a **Ticket** with its **Impact**, asking the author for the decisions it cannot make itself.
+_Avoid_: Planner, clarifier, triage bot
 
 **Implementer task**:
 The **Task** that turns one **Ready ticket** into one draft pull request, iterating against build and simulation feedback until the **Automated checks** pass.

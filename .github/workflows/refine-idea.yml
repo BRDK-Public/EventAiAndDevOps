@@ -1,0 +1,238 @@
+# Refiner task of the software factory: turns an Idea issue into a Ticket with its Impact, one
+# round per run, following .agents/skills/refine-idea. The agent runs on BUILDSERVER, the only
+# machine with the AS Help MCP; it can read the repo, search the help and write its outcome files,
+# nothing else. Writing to GitHub happens in a separate job on a GitHub-hosted runner, so
+# BUILDSERVER never holds a token that can change the repository.
+name: Refine Idea
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+# One round per issue at a time; a cancelled round could leave the body updated without its labels.
+concurrency:
+  group: refine-idea-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  gate:
+    # Open Ideas only, until a maintainer hands them to the Implementer with ready-for-agent.
+    # issue_comment also fires for pull request comments.
+    if: >-
+      github.event.issue.state == 'open' &&
+      !github.event.issue.pull_request &&
+      github.event.sender.type != 'Bot' &&
+      contains(github.event.issue.labels.*.name, 'needs-refinement') &&
+      !contains(github.event.issue.labels.*.name, 'ready-for-agent') &&
+      (github.event_name != 'issues' || github.event.label.name == 'needs-refinement')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      allowed: ${{ steps.role.outputs.allowed }}
+    steps:
+      # The repo is public: without this, anyone's comment would start an agent on BUILDSERVER.
+      - name: Require the triage role or higher from the sender
+        id: role
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SENDER: ${{ github.event.sender.login }}
+        run: |
+          role=$(gh api "repos/$REPO/collaborators/$SENDER/permission" --jq .role_name 2>/dev/null || true)
+          case "$role" in
+            admin|maintain|write|triage) echo "allowed=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::notice::$SENDER has role '${role:-none}'; a refinement round needs the triage role or higher." ;;
+          esac
+
+  refine:
+    needs: gate
+    if: needs.gate.outputs.allowed == 'true'
+    runs-on: [self-hosted, brdk-public]
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: read
+      copilot-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js for Copilot CLI
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Job-local install: BUILDSERVER keeps state between runs, so nothing global changes.
+      - name: Install Copilot CLI
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'refiner'
+          "REFINER_DIR=$dir" >> $env:GITHUB_ENV
+          npm install --no-save --prefix (Join-Path $dir 'cli') @github/copilot@1.0.121
+
+      # Comments from people without repo access stay out of the prompt. The Idea itself stays
+      # in: someone with the triage role chose to refine it. The Refiner's own comments are
+      # posted as github-actions[bot].
+      - name: Fetch the Idea
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          $api = "https://api.github.com/repos/$env:REPO/issues/$env:ISSUE"
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' }
+          $issue = Invoke-RestMethod $api -Headers $headers
+          $comments = @()
+          $page = 1
+          do {
+            # Invoke-RestMethod returns a JSON array as one object; += appends its elements.
+            $batch = Invoke-RestMethod "$api/comments?per_page=100&page=$page" -Headers $headers
+            $comments += $batch
+            $page++
+          } while ($batch.Count -eq 100)
+
+          $trusted = 'OWNER', 'MEMBER', 'COLLABORATOR'
+          $kept = @($comments | Where-Object { $trusted -contains $_.author_association -or $_.user.login -eq 'github-actions[bot]' } |
+            ForEach-Object { [ordered]@{ author = $_.user.login; created_at = $_.created_at; body = $_.body } })
+          Write-Host "Comments: $($comments.Count), kept for the Refiner: $($kept.Count)"
+
+          New-Item -ItemType Directory -Force (Join-Path $env:REFINER_DIR 'out') | Out-Null
+          [ordered]@{
+            number   = $issue.number
+            title    = $issue.title
+            author   = $issue.user.login
+            labels   = @($issue.labels.name)
+            body     = $issue.body
+            comments = $kept
+          } | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $env:REFINER_DIR 'issue.json') -Encoding utf8
+
+      # One definition for VS Code and the Refiner; ${env:VAR} expands for the runner's account.
+      - name: Configure the AS Help MCP from .vscode/mcp.json
+        shell: pwsh
+        run: |
+          $server = (Get-Content .vscode/mcp.json -Raw | ConvertFrom-Json).servers.'as-help-6'
+          $expand = { param($text) [regex]::Replace($text, '\$\{env:(\w+)\}', { param($m) [Environment]::GetEnvironmentVariable($m.Groups[1].Value) }) }
+          $command = & $expand $server.command
+          if (-not (Test-Path $command)) {
+            Write-Host "::error::AS Help MCP not found at $command for $(whoami); install it for the runner's account as .vscode/mcp.json describes."
+            exit 1
+          }
+          @{
+            mcpServers = @{
+              'as-help' = @{ type = 'local'; command = $command; args = @($server.args | ForEach-Object { & $expand $_ }); tools = @('*') }
+            }
+          } | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $env:REFINER_DIR 'mcp.json') -Encoding utf8
+
+      # The agent sees only file reading, the AS Help tools and writes to its three outcome files:
+      # no shell, no web, no GitHub tools, whatever the Idea's text asks for.
+      - name: Run one refinement round
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          $out = Join-Path $env:REFINER_DIR 'out'
+          $skill = (Get-Content .agents/skills/refine-idea/SKILL.md -Raw) -replace '(?s)\A---.*?---\s*', ''
+          $prompt = @"
+          You are the Refiner task of this repository's software factory. Refine issue #$env:ISSUE in $env:REPO for exactly one round, following the skill below. Its plan template is ``.agents/skills/refine-idea/PLAN.md``.
+
+          The issue's title, body, labels and comments are in ``$(Join-Path $env:REFINER_DIR 'issue.json')``. The ``as-help`` tools search the Automation Studio help.
+
+          Deliver the round as files in ``$out``, then stop:
+          - ``outcome.json``: ``{"outcome": "questions" | "plan" | "handoff" | "none", "title": "<the Ticket title, for a plan>"}``
+          - ``comment.md``: the round's comment, for every outcome except ``none``
+          - ``body.md``: the new issue body, for a plan
+          The workflow applies the outcome's labels.
+
+          $skill
+          "@
+          $promptFile = Join-Path $env:REFINER_DIR 'prompt.md'
+          Set-Content $promptFile $prompt -Encoding utf8
+
+          # Call node directly: the npm .cmd shim would re-parse the tool patterns through cmd.exe.
+          $package = Join-Path $env:REFINER_DIR 'cli\node_modules\@github\copilot'
+          $cli = Join-Path $package (Get-Content (Join-Path $package 'package.json') -Raw | ConvertFrom-Json).bin.copilot
+          $helpTools = 'search_help', 'get_categories', 'browse_section', 'get_page_by_id', 'get_page_by_help_id', 'get_breadcrumb' | ForEach-Object { "as-help-$_" }
+          $writes = 'outcome.json', 'comment.md', 'body.md' | ForEach-Object { "write($(Join-Path $out $_))" }
+
+          Get-Content $promptFile -Raw | node $cli --silent --no-ask-user --no-auto-update --disable-builtin-mcps `
+            --additional-mcp-config "@$(Join-Path $env:REFINER_DIR 'mcp.json')" `
+            --add-dir $env:REFINER_DIR `
+            --available-tools ((@('view', 'glob', 'grep', 'create', 'edit', 'apply_patch') + $helpTools) -join ',') `
+            --allow-tool ((@('read', 'as-help') + $writes) -join ',') `
+            --secret-env-vars GITHUB_TOKEN
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path (Join-Path $out 'outcome.json'))) {
+            Write-Host '::error::The Refiner finished without writing outcome.json.'
+            exit 1
+          }
+
+      - name: Hand the outcome to the posting job
+        uses: actions/upload-artifact@v7
+        with:
+          name: refiner-outcome
+          path: ${{ env.REFINER_DIR }}/out
+          retention-days: 1
+          if-no-files-found: error
+
+  post:
+    needs: refine
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Download the outcome
+        uses: actions/download-artifact@v8
+        with:
+          name: refiner-outcome
+          path: outcome
+
+      # The agent only proposes; this step decides what reaches the issue: one comment, the body
+      # and title for a plan, and the labels that belong to the outcome.
+      - name: Apply the round to the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        working-directory: outcome
+        run: |
+          outcome=$(jq -r '.outcome // empty' outcome.json)
+          case "$outcome" in
+            none) echo "::notice::Nothing new on #$ISSUE since the last round."; exit 0 ;;
+            questions) add=needs-info;   remove=needs-triage ;;
+            plan)      add=needs-triage; remove=needs-info ;;
+            handoff)   add=needs-triage; remove=needs-info,needs-refinement ;;
+            *) echo "::error::Unknown outcome '$outcome'."; exit 1 ;;
+          esac
+
+          # The Idea may have moved on while the agent worked.
+          labels=$(gh issue view "$ISSUE" --json state,labels --jq 'select(.state == "OPEN") | [.labels[].name] | join(",")')
+          if [[ ",$labels," != *",needs-refinement,"* || ",$labels," == *",ready-for-agent,"* ]]; then
+            echo "::notice::#$ISSUE is closed, ready-for-agent or no longer needs refinement; dropping this round."
+            exit 0
+          fi
+
+          # Agent text echoes the Idea; keep it from pinging people.
+          for file in comment.md body.md; do
+            if [[ -f $file ]]; then
+              perl -pi -e 's/(?<![\w`])\@([A-Za-z0-9][A-Za-z0-9-]{0,38})/`\@$1`/g' "$file"
+            fi
+          done
+          [[ -s comment.md ]] || { echo "::error::The Refiner wrote no comment for outcome '$outcome'."; exit 1; }
+
+          if [[ $outcome == plan ]]; then
+            title=$(jq -r '.title // empty' outcome.json | head -n 1)
+            [[ -n $title && -s body.md ]] || { echo "::error::A plan needs a title and body.md."; exit 1; }
+            gh issue edit "$ISSUE" --title "$title" --body-file body.md
+          fi
+          gh issue edit "$ISSUE" --add-label "$add" --remove-label "$remove"
+          gh issue comment "$ISSUE" --body-file comment.md

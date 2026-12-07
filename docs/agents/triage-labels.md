@@ -13,3 +13,7 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
 
 Edit the "Label in our tracker" column to match whatever vocabulary you actually use.
+
+## Factory label
+
+`needs-refinement` marks an **Idea** for the Refiner task (`.github/workflows/refine-idea.yml`): applying it, or commenting on an issue that carries it, starts a refinement round, provided the person has at least the triage role. The Refiner moves the issue between `needs-info` and `needs-triage` and removes `needs-refinement` when it hands the Idea to a maintainer.
