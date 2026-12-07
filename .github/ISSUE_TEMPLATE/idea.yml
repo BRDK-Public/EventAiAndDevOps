@@ -1,0 +1,41 @@
+name: Idea
+description: Suggest a change to the filling line or its HMI, in your own words. No technical knowledge needed.
+title: "Idea: "
+labels: [needs-refinement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe **what** you want and **why**; the team works out how to build it.
+        The Refiner, an AI assistant, replies here with a few questions, then writes a plan that says what will change, so everyone can check it before anything is built.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is the problem today?
+      description: What happens now, who notices it, and why is it a problem?
+      placeholder: After each batch, operators subtract the previous production count by hand.
+    validations:
+      required: true
+  - type: textarea
+    id: wish
+    attributes:
+      label: What should happen instead?
+      placeholder: Operators can set the production counter back to zero between batches.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How would you know it works?
+      description: What would you look at on the machine or on the screen?
+      placeholder: After pressing reset, the counter on the main page shows 0.
+  - type: textarea
+    id: keep
+    attributes:
+      label: What must not change?
+      placeholder: The counter must never reset while the machine is producing.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, photos or links help.

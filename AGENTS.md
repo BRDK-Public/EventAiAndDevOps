@@ -228,7 +228,8 @@ the PR instead of asking.
   convention for factory runs.
 - **Test first.** When the ticket changes PLC behaviour, write its acceptance criteria as a new
   `Test-Step` in `DevOps/DevOpsDemo/tests/run-integration-tests.ps1` (and mirror it in
-  `tests/test_machine_sim.py`) before changing PLC code. Always add **new** `Test-Step` blocks with
+  `tests/test_machine_sim.py`) before changing PLC code, using the names the ticket's Technical
+  impact lists when it has one. Always add **new** `Test-Step` blocks with
   unique names: the Automated check runs only the Test-Steps a PR adds. HMI-only tickets need no
   new Test-Step.
 - **Loop: build only.** From `DevOps/DevOpsDemo/`, compile with exactly this command:
@@ -260,6 +261,7 @@ the PR instead of asking.
   - Build: <as build result line, e.g. "0 errors, 27 warnings">
   - New Test-Steps: <names, or none (HMI-only)>; verified by the Automated check on this PR
   - HMI check: <what you saw on which page, and the screenshot file names, or not applicable>
+  - Impact vs plan: <matches the ticket's Technical impact, or each deviation and why; not applicable without one>
   - Assumptions and missing skills: <list, or none>
   ```
 
