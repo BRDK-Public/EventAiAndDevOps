@@ -9,24 +9,28 @@ type Station = {
   name: string
   desc?: string
   commands?: string[]
+  kind?: 'cli' | 'human'
+  outcomes?: boolean
 }
 
 const { $clicks } = useSlideContext()
 
-const hallLeft = 180
-const hallRight = 890
+const hallLeft = 140
+const hallRight = 960
 const teeth = 8
 const tripSeconds = 10
 const ticketCount = 3
 const ticketStart = 40
 const ticketWidth = 52
-const ticketTravel = 880
+const ticketTravel = 910
 
 const stations: Station[] = [
-  { number: '02', cx: 270, tag: 'AGENT', name: 'PULL', desc: 'Pick up the issue. Branch the repo.' },
-  { number: '03', cx: 445, tag: 'AGENT', name: 'IMPLEMENT', desc: 'Code + tests, guided by skills and MCP.' },
-  { number: '04', cx: 620, tag: 'as CLI', name: 'TEST', commands: ['as build sim', 'as var read'] },
-  { number: '05', cx: 795, tag: 'AGENT', name: 'REVIEW', desc: 'A fresh agent checks it against the issue.' },
+  { number: '02', cx: 220, tag: 'AGENT', name: 'PULL', desc: 'Pick up the issue. Branch the repo.' },
+  { number: '03', cx: 352, tag: 'AGENT', name: 'PLAN', desc: 'Look it up. Post a plan.', commands: ['as-help-mcp', 'br-community-mcp'] },
+  { number: '04', cx: 484, tag: 'HUMAN · GATE', name: 'PASS', kind: 'human', outcomes: true },
+  { number: '05', cx: 616, tag: 'AGENT', name: 'IMPLEMENT', desc: 'Code + tests, guided by skills and MCP.' },
+  { number: '06', cx: 748, tag: 'as CLI', name: 'TEST', commands: ['as build sim', 'as var read'], kind: 'cli' },
+  { number: '07', cx: 880, tag: 'AGENT', name: 'REVIEW', desc: 'A fresh agent checks it against the issue.' },
 ]
 
 const roofPath = computed(() => {
@@ -56,7 +60,7 @@ const showGate = computed(() => $clicks.value >= 3)
 </script>
 
 <template>
-  <div class="software-factory" role="img" aria-label="A software factory: a human files an issue, a build server pulls, implements, tests and reviews it with as CLI, and a human decides on the resulting pull request.">
+  <div class="software-factory" role="img" aria-label="A software factory: a human files an issue, a build server pulls and plans it, a human passes the plan or sends it back to the issue, the build server implements, tests and reviews it with as CLI, and a human decides on the resulting pull request.">
     <svg class="factory-svg" viewBox="0 0 1140 340" aria-hidden="true">
       <defs>
         <marker id="factoryLoopArrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
@@ -66,8 +70,10 @@ const showGate = computed(() => $clicks.value >= 3)
       <line class="factory-floor" x1="0" y1="330" x2="1140" y2="330" />
       <g class="reveal" :class="{ 'is-hidden': !showHall }">
         <path class="factory-hall" :d="roofPath" />
-        <path class="factory-loop" d="M795 270 V292 Q795 302 785 302 H455 Q445 302 445 292 V272" marker-end="url(#factoryLoopArrow)" />
-        <text class="factory-loop-label" x="620" y="321">FAIL → FIX → RETEST · until the gates pass, or ask a human</text>
+        <path class="factory-loop" d="M880 270 V292 Q880 302 870 302 H626 Q616 302 616 292 V272" marker-end="url(#factoryLoopArrow)" />
+        <text class="factory-loop-label" x="748" y="321">FAIL → FIX → RETEST · until the gates pass, or ask a human</text>
+        <path class="factory-loop" d="M484 270 V292 Q484 302 474 302 H71 Q61 302 61 292 V272" marker-end="url(#factoryLoopArrow)" />
+        <text class="factory-loop-label" x="272" y="321">NOT WHAT WE WANT → BACK TO THE ISSUE</text>
       </g>
     </svg>
 
@@ -79,7 +85,7 @@ const showGate = computed(() => $clicks.value >= 3)
       <div class="factory-card-head"><span>01</span><mdi-account-edit-outline /></div>
       <small>HUMAN · INBOX</small>
       <b>ISSUE</b>
-      <p>Describe the need. Label it <code>ready-for-agent</code>.</p>
+      <p>Describe the need.</p>
     </div>
 
     <div class="reveal" :class="{ 'is-hidden': !showHall }">
@@ -88,10 +94,12 @@ const showGate = computed(() => $clicks.value >= 3)
         <span>as CLI · ARsim · agent harness</span>
       </div>
 
-      <div v-for="station in stations" :key="station.number" class="factory-machine" :class="{ 'is-test': station.commands }" :style="{ left: `${station.cx - 75}px` }">
+      <div v-for="station in stations" :key="station.number" class="factory-machine" :class="{ 'is-test': station.kind === 'cli', 'is-human': station.kind === 'human' }" :style="{ left: `${station.cx - 62}px` }">
         <div class="factory-card-head">
           <span>{{ station.number }}</span>
           <mdi-download-network-outline v-if="station.name === 'PULL'" />
+          <mdi-clipboard-text-outline v-else-if="station.name === 'PLAN'" />
+          <mdi-account-question-outline v-else-if="station.kind === 'human'" />
           <mdi-file-edit-outline v-else-if="station.name === 'IMPLEMENT'" />
           <mdi-test-tube v-else-if="station.name === 'TEST'" />
           <mdi-account-search-outline v-else />
@@ -100,6 +108,10 @@ const showGate = computed(() => $clicks.value >= 3)
         <b>{{ station.name }}</b>
         <p v-if="station.desc">{{ station.desc }}</p>
         <code v-for="command in station.commands" :key="command">{{ command }}</code>
+        <div v-if="station.outcomes" class="factory-outcomes">
+          <span class="merge"><mdi-check-bold /> PASS</span>
+          <span class="back"><mdi-undo-variant /> BACK</span>
+        </div>
         <div class="factory-arm"><i v-if="showHall" class="factory-lamp" :style="{ animationDelay: lampDelay(station.cx) }" /></div>
       </div>
 
@@ -113,12 +125,12 @@ const showGate = computed(() => $clicks.value >= 3)
 
     <div class="factory-gate reveal" :class="{ 'is-hidden': !showGate }">
       <div class="factory-gate-output">
-        <div class="factory-card-head"><span>06</span><mdi-source-pull /></div>
+        <div class="factory-card-head"><span>08</span><mdi-source-pull /></div>
         <small>OUTPUT</small>
         <b>PULL REQUEST</b>
       </div>
       <div class="factory-gate-decision">
-        <div class="factory-card-head"><span>07</span><mdi-account-check-outline /></div>
+        <div class="factory-card-head"><span>09</span><mdi-account-check-outline /></div>
         <small>HUMAN · QUALITY GATE</small>
         <b>DECIDE</b>
         <div class="factory-outcomes">
@@ -185,7 +197,7 @@ const showGate = computed(() => $clicks.value >= 3)
   position: absolute;
   top: 250px;
   left: 20px;
-  width: 940px;
+  width: 950px;
   height: 14px;
   border: 1px solid #59636a;
   border-radius: 7px;
@@ -256,21 +268,22 @@ const showGate = computed(() => $clicks.value >= 3)
   position: absolute;
   top: 92px;
   left: 0;
-  width: 150px;
-  padding: 10px 11px 11px;
+  width: 122px;
+  padding: 10px 10px 11px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-top: 3px solid var(--flow-amber);
   background: rgba(230, 173, 86, 0.1);
 }
 
 .factory-inbox .factory-card-head svg { color: var(--flow-amber); }
+.factory-inbox code { white-space: nowrap; }
 
 .factory-hall-label {
   position: absolute;
-  top: 50px;
-  left: 196px;
+  top: 48px;
+  left: 158px;
   display: flex;
-  width: 678px;
+  width: 784px;
   align-items: center;
   gap: 8px;
 }
@@ -294,10 +307,10 @@ const showGate = computed(() => $clicks.value >= 3)
 
 .factory-machine {
   position: absolute;
-  top: 80px;
+  top: 74px;
   display: flex;
-  width: 150px;
-  height: 112px;
+  width: 124px;
+  height: 128px;
   padding: 9px 10px;
   flex-direction: column;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -311,6 +324,14 @@ const showGate = computed(() => $clicks.value >= 3)
 
 .factory-machine.is-test .factory-card-head svg { color: var(--br-orange); }
 
+.factory-machine.is-human {
+  border-top-color: var(--flow-amber);
+  background: #2a2620;
+}
+
+.factory-machine.is-human .factory-card-head svg { color: var(--flow-amber); }
+.factory-machine .factory-outcomes { margin-top: auto; }
+
 .factory-machine code {
   display: block;
   margin-top: 4px;
@@ -321,12 +342,16 @@ const showGate = computed(() => $clicks.value >= 3)
   margin-top: auto;
 }
 
+.factory-machine:not(.is-test) code {
+  border-left-color: var(--flow-cyan);
+}
+
 .factory-arm {
   position: absolute;
   top: 100%;
   left: 50%;
   width: 4px;
-  height: 30px;
+  height: 20px;
   background: #59636a;
   transform: translateX(-50%);
 }
@@ -383,8 +408,8 @@ const showGate = computed(() => $clicks.value >= 3)
 .factory-gate {
   position: absolute;
   top: 56px;
-  left: 950px;
-  width: 190px;
+  left: 980px;
+  width: 160px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: #1b2023;
 }
@@ -452,7 +477,7 @@ const showGate = computed(() => $clicks.value >= 3)
 }
 
 @keyframes loop-flow {
-  to { stroke-dashoffset: 11; }
+  to { stroke-dashoffset: -11; }
 }
 
 @keyframes ticket-move {
@@ -461,7 +486,7 @@ const showGate = computed(() => $clicks.value >= 3)
   90% { border-color: var(--flow-amber); background: rgba(230, 173, 86, 0.25); }
   93% { border-color: var(--flow-green); background: rgba(88, 183, 122, 0.3); }
   97% { opacity: 1; }
-  100% { opacity: 0; border-color: var(--flow-green); background: rgba(88, 183, 122, 0.3); transform: translateX(880px); }
+  100% { opacity: 0; border-color: var(--flow-green); background: rgba(88, 183, 122, 0.3); transform: translateX(910px); }
 }
 
 @keyframes label-out {
