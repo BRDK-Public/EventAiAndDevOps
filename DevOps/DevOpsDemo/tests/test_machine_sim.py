@@ -11,6 +11,9 @@ from ascli import AsCli, AsCliResult, as_int, collect_log_entries
 STATE_STOPPED = int(os.environ.get("EM_STATE_STOPPED", os.environ.get("PACKML_STATE_STOPPED", "2")))
 STATE_EXECUTE = int(os.environ.get("EM_STATE_EXECUTE", os.environ.get("PACKML_STATE_EXECUTE", "6")))
 STATE_ABORTED = int(os.environ.get("EM_STATE_ABORTED", os.environ.get("PACKML_STATE_ABORTED", "9")))
+STATE_IDLE = 4
+STATE_HELD = 11
+STATE_COMPLETED = 17
 STATE_TIMEOUT_SECONDS = float(os.environ.get("EM_STATE_TIMEOUT_SECONDS", os.environ.get("PACKML_STATE_TIMEOUT_SECONDS", "10")))
 
 ROOT_MODULE = "Main"
@@ -222,8 +225,44 @@ def test_15_100_bottle_batch_survives_conveyor_axis_fault_and_recovery(as_cli: A
     wait_for_all_modules_in_state(as_cli, STATE_STOPPED)
 
 
+def test_15b_sdm_color_execute_is_green(as_cli: AsCli):
+    assert_sdm_state_color(as_cli, STATE_EXECUTE, "green")
+
+
+def test_15c_sdm_color_idle_is_yellow(as_cli: AsCli):
+    assert_sdm_state_color(as_cli, STATE_IDLE, "yellow")
+
+
+def test_15d_sdm_color_held_is_orange(as_cli: AsCli):
+    assert_sdm_state_color(as_cli, STATE_HELD, "orange")
+
+
+def test_15e_sdm_color_completed_is_blue(as_cli: AsCli):
+    assert_sdm_state_color(as_cli, STATE_COMPLETED, "blue")
+
+
+def test_15f_sdm_color_aborted_is_red(as_cli: AsCli):
+    assert_sdm_state_color(as_cli, STATE_ABORTED, "red")
+
+
 def test_16_runtime_logbook_has_no_errors_after_all_tests(as_cli: AsCli):
     assert_no_runtime_errors(as_cli, "Runtime logbook contains error entries after all tests")
+
+
+def assert_sdm_state_color(as_cli: AsCli, state: int, expected_color: str) -> None:
+    # em() rewrites em.StateCurrent every cycle, so the conveyor's simulation seam
+    # sim.colorTestState feeds a chosen state into its hmi.packmlStateColor mapping.
+    try:
+        as_cli.write_var("sim.colorTestState", state, task=CONVEYOR_TASK)
+        as_cli.write_var("sim.colorTestEnable", True, task=CONVEYOR_TASK)
+        as_cli.wait_until(
+            f"{CONVEYOR_TASK}:hmi.packmlStateColor = {expected_color} for state {state}",
+            lambda: str(as_cli.read_var("hmi.packmlStateColor", task=CONVEYOR_TASK)).strip().strip("\"'") == expected_color,
+            timeout=STATE_TIMEOUT_SECONDS,
+        )
+        print(f"\n{CONVEYOR_TASK}: state {state} -> hmi.packmlStateColor = {expected_color}", flush=True)
+    finally:
+        as_cli.write_var("sim.colorTestEnable", False, task=CONVEYOR_TASK)
 
 
 def write_main(as_cli: AsCli, variable_name: str, value: bool) -> None:

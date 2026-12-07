@@ -11,17 +11,20 @@
     <Task Name="EM_Capper">
       <Variable Name="hmi">
         <Variable Name="packmlState" />
+        <Variable Name="packmlStateColor" />
       </Variable>
     </Task>
     <Task Name="EM_Conveyo">
       <Variable Name="productionCycleCount" />
       <Variable Name="hmi">
         <Variable Name="packmlState" />
+        <Variable Name="packmlStateColor" />
       </Variable>
     </Task>
     <Task Name="EM_Filler">
       <Variable Name="hmi">
         <Variable Name="packmlState" />
+        <Variable Name="packmlStateColor" />
       </Variable>
     </Task>
     <Task Name="Main">
