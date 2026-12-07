@@ -8,4 +8,5 @@ VAR
 	productionCycleCount : UDINT;
 	simulateAxisError : BOOL;
 	TON_simulateBottles : TON;
+	colorState : EMPackMLStateEnum; (* PackML state that drives hmi.packmlStateColor *)
 END_VAR

@@ -3,17 +3,25 @@
   <Widgets>
     <Widget xsi:type="widgets.brease.GroupBox" id="GroupBoxModules" top="10" left="20" width="1220" height="685" zIndex="0" text="Equipment modules">
       <Widgets>
-        <Widget xsi:type="widgets.brease.Label" id="LabelMachineName" top="15" left="30" width="560" height="70" zIndex="0" text="Machine" textAlign="left" fontSize="30px" />
-        <Widget xsi:type="widgets.brease.TextOutput" id="TextOutputMachineState" top="15" left="630" width="560" height="70" zIndex="1" textAlign="right" fontSize="30px" />
-        <Widget xsi:type="widgets.brease.Label" id="LabelSeparator1" top="100" left="30" width="1160" height="1" zIndex="2" text="" backColor="rgba(96, 96, 96, 1)" />
-        <Widget xsi:type="widgets.brease.Label" id="LabelConveyorName" top="115" left="30" width="560" height="70" zIndex="3" text="Conveyor" textAlign="left" fontSize="30px" />
-        <Widget xsi:type="widgets.brease.TextOutput" id="TextOutputConveyorState" top="115" left="630" width="560" height="70" zIndex="4" textAlign="right" fontSize="30px" />
-        <Widget xsi:type="widgets.brease.Label" id="LabelSeparator2" top="200" left="30" width="1160" height="1" zIndex="5" text="" backColor="rgba(96, 96, 96, 1)" />
-        <Widget xsi:type="widgets.brease.Label" id="LabelFillerName" top="215" left="30" width="560" height="70" zIndex="6" text="Filler" textAlign="left" fontSize="30px" />
-        <Widget xsi:type="widgets.brease.TextOutput" id="TextOutputFillerState" top="215" left="630" width="560" height="70" zIndex="7" textAlign="right" fontSize="30px" />
-        <Widget xsi:type="widgets.brease.Label" id="LabelSeparator3" top="300" left="30" width="1160" height="1" zIndex="8" text="" backColor="rgba(96, 96, 96, 1)" />
-        <Widget xsi:type="widgets.brease.Label" id="LabelCapperName" top="315" left="30" width="560" height="70" zIndex="9" text="Capper" textAlign="left" fontSize="30px" />
-        <Widget xsi:type="widgets.brease.TextOutput" id="TextOutputCapperState" top="315" left="630" width="560" height="70" zIndex="10" textAlign="right" fontSize="30px" />
+        <Widget xsi:type="widgets.brease.Ellipse" id="EllipseMachineState" top="30" left="30" width="40" height="40" zIndex="0" style="grey" />
+        <Widget xsi:type="widgets.brease.Label" id="LabelMachineName" top="15" left="90" width="500" height="70" zIndex="1" text="Machine" textAlign="left" fontSize="30px" />
+        <Widget xsi:type="widgets.brease.TextOutput" id="TextOutputMachineState" top="15" left="630" width="560" height="70" zIndex="2" textAlign="right" fontSize="30px" />
+        <Widget xsi:type="widgets.brease.Label" id="LabelTreeTrunk" top="70" left="49" width="2" height="281" zIndex="3" text="" backColor="rgba(96, 96, 96, 1)" />
+        <Widget xsi:type="widgets.brease.Label" id="LabelSeparator1" top="100" left="90" width="1100" height="1" zIndex="4" text="" backColor="rgba(96, 96, 96, 1)" />
+        <Widget xsi:type="widgets.brease.Label" id="LabelTreeConveyor" top="149" left="49" width="41" height="2" zIndex="5" text="" backColor="rgba(96, 96, 96, 1)" />
+        <Widget xsi:type="widgets.brease.Ellipse" id="EllipseConveyorState" top="130" left="90" width="40" height="40" zIndex="6" style="grey" />
+        <Widget xsi:type="widgets.brease.Label" id="LabelConveyorName" top="115" left="150" width="440" height="70" zIndex="7" text="Conveyor" textAlign="left" fontSize="30px" />
+        <Widget xsi:type="widgets.brease.TextOutput" id="TextOutputConveyorState" top="115" left="630" width="560" height="70" zIndex="8" textAlign="right" fontSize="30px" />
+        <Widget xsi:type="widgets.brease.Label" id="LabelSeparator2" top="200" left="90" width="1100" height="1" zIndex="9" text="" backColor="rgba(96, 96, 96, 1)" />
+        <Widget xsi:type="widgets.brease.Label" id="LabelTreeFiller" top="249" left="49" width="41" height="2" zIndex="10" text="" backColor="rgba(96, 96, 96, 1)" />
+        <Widget xsi:type="widgets.brease.Ellipse" id="EllipseFillerState" top="230" left="90" width="40" height="40" zIndex="11" style="grey" />
+        <Widget xsi:type="widgets.brease.Label" id="LabelFillerName" top="215" left="150" width="440" height="70" zIndex="12" text="Filler" textAlign="left" fontSize="30px" />
+        <Widget xsi:type="widgets.brease.TextOutput" id="TextOutputFillerState" top="215" left="630" width="560" height="70" zIndex="13" textAlign="right" fontSize="30px" />
+        <Widget xsi:type="widgets.brease.Label" id="LabelSeparator3" top="300" left="90" width="1100" height="1" zIndex="14" text="" backColor="rgba(96, 96, 96, 1)" />
+        <Widget xsi:type="widgets.brease.Label" id="LabelTreeCapper" top="349" left="49" width="41" height="2" zIndex="15" text="" backColor="rgba(96, 96, 96, 1)" />
+        <Widget xsi:type="widgets.brease.Ellipse" id="EllipseCapperState" top="330" left="90" width="40" height="40" zIndex="16" style="grey" />
+        <Widget xsi:type="widgets.brease.Label" id="LabelCapperName" top="315" left="150" width="440" height="70" zIndex="17" text="Capper" textAlign="left" fontSize="30px" />
+        <Widget xsi:type="widgets.brease.TextOutput" id="TextOutputCapperState" top="315" left="630" width="560" height="70" zIndex="18" textAlign="right" fontSize="30px" />
       </Widgets>
     </Widget>
   </Widgets>

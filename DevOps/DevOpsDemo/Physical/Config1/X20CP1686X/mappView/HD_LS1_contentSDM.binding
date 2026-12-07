@@ -17,5 +17,21 @@
       <Source xsi:type="opcUa" refId="::EM_Capper:hmi.packmlState" attribute="value" />
       <Target xsi:type="brease" contentRefId="HD_LS1_contentSDM" widgetRefId="TextOutputCapperState" attribute="value" />
     </Binding>
+    <Binding mode="oneWay">
+      <Source xsi:type="opcUa" refId="::Main:hmi.packmlStateColor" attribute="value" />
+      <Target xsi:type="brease" contentRefId="HD_LS1_contentSDM" widgetRefId="EllipseMachineState" attribute="style" />
+    </Binding>
+    <Binding mode="oneWay">
+      <Source xsi:type="opcUa" refId="::EM_Conveyo:hmi.packmlStateColor" attribute="value" />
+      <Target xsi:type="brease" contentRefId="HD_LS1_contentSDM" widgetRefId="EllipseConveyorState" attribute="style" />
+    </Binding>
+    <Binding mode="oneWay">
+      <Source xsi:type="opcUa" refId="::EM_Filler:hmi.packmlStateColor" attribute="value" />
+      <Target xsi:type="brease" contentRefId="HD_LS1_contentSDM" widgetRefId="EllipseFillerState" attribute="style" />
+    </Binding>
+    <Binding mode="oneWay">
+      <Source xsi:type="opcUa" refId="::EM_Capper:hmi.packmlStateColor" attribute="value" />
+      <Target xsi:type="brease" contentRefId="HD_LS1_contentSDM" widgetRefId="EllipseCapperState" attribute="style" />
+    </Binding>
   </Bindings>
 </BindingsSet>

@@ -33,4 +33,13 @@ ACTION modules:
 		STATE_ACTIVATING: hmi.packmlState := 'STATE_ACTIVATING';
 	END_CASE
 	
+	CASE em.StateCurrent OF
+		STATE_EXECUTE: hmi.packmlStateColor := 'green';
+		STATE_IDLE: hmi.packmlStateColor := 'yellow';
+		STATE_HELD, STATE_HOLDING, STATE_SUSPENDED, STATE_SUSPENDING: hmi.packmlStateColor := 'orange';
+		STATE_COMPLETING, STATE_COMPLETED: hmi.packmlStateColor := 'blue';
+		STATE_STOPPED, STATE_STOPPING, STATE_ABORTING, STATE_ABORTED, STATE_CLEARING: hmi.packmlStateColor := 'red';
+		ELSE hmi.packmlStateColor := 'grey';
+	END_CASE
+	
 END_ACTION

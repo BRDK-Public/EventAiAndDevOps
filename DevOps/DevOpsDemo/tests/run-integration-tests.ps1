@@ -458,6 +458,38 @@ function Read-HmiStateName {
     return "$(Get-CliValue -Payload $result.Json -Fallback $result.Out)".Trim().Trim('"').Trim("'")
 }
 
+# em() rewrites em.StateCurrent every cycle, so a written state does not stick. The conveyor's
+# simulation seam sim.colorTestState feeds a chosen state into its hmi.packmlStateColor mapping.
+function Assert-SdmStateColor {
+    param(
+        [Parameter(Mandatory = $true)][int]$State,
+        [Parameter(Mandatory = $true)][string]$ExpectedColor
+    )
+
+    $task = 'EM_Conveyo'
+    $script:lastColor = $null
+    try {
+        $w = Invoke-Cli -CliArgs @('var', 'write', 'sim.colorTestState', '--value', "$State", '--task', $task)
+        if ($w.Exit -ne 0) { throw "var write sim.colorTestState failed with $($w.Exit): $($w.Out)" }
+        $w = Invoke-Cli -CliArgs @('var', 'write', 'sim.colorTestEnable', '--value', 'true', '--task', $task)
+        if ($w.Exit -ne 0) { throw "var write sim.colorTestEnable failed with $($w.Exit): $($w.Out)" }
+
+        Wait-Until -Description "${task}:hmi.packmlStateColor = $ExpectedColor for $(Format-State $State)" -TimeoutSeconds $stateTimeoutSeconds -Predicate {
+            $r = Invoke-Cli -CliArgs @('var', 'read', 'hmi.packmlStateColor', '--task', $task)
+            if ($r.Exit -ne 0) { throw "var read hmi.packmlStateColor failed with $($r.Exit): $($r.Out)" }
+            $script:lastColor = "$(Get-CliValue -Payload $r.Json -Fallback $r.Out)".Trim().Trim('"').Trim("'")
+            return ($script:lastColor -eq $ExpectedColor)
+        } | Out-Null
+        Write-Host ('        {0,-12} | {1} -> hmi.packmlStateColor = {2}' -f $task, (Format-State $State), $script:lastColor) -ForegroundColor DarkGray
+    }
+    catch {
+        throw "$($_.Exception.Message) (last hmi.packmlStateColor = '$($script:lastColor)')"
+    }
+    finally {
+        Invoke-Cli -CliArgs @('var', 'write', 'sim.colorTestEnable', '--value', 'false', '--task', $task) | Out-Null
+    }
+}
+
 # The state text is written after em() in each task, so it can lag em.StateCurrent by a cycle.
 function Wait-ForAllHmiStates {
     param([Parameter(Mandatory = $true)][string]$ExpectedName)
@@ -812,6 +844,26 @@ try {
         $w = Invoke-Cli -CliArgs @('var', 'write', 'hmi.stopMachine', '--value', 'true', '--task', 'Main')
         if ($w.Exit -ne 0) { throw "Stop command failed with $($w.Exit): $($w.Out)" }
         Wait-ForAllModulesInState -ExpectedState $stoppedState | Out-Null
+    }
+
+    Test-Step 'SdmColor_ExecuteIsGreen' {
+        Assert-SdmStateColor -State $executeState -ExpectedColor 'green'
+    }
+
+    Test-Step 'SdmColor_IdleIsYellow' {
+        Assert-SdmStateColor -State 4 -ExpectedColor 'yellow'
+    }
+
+    Test-Step 'SdmColor_HeldIsOrange' {
+        Assert-SdmStateColor -State 11 -ExpectedColor 'orange'
+    }
+
+    Test-Step 'SdmColor_CompletedIsBlue' {
+        Assert-SdmStateColor -State 17 -ExpectedColor 'blue'
+    }
+
+    Test-Step 'SdmColor_AbortedIsRed' {
+        Assert-SdmStateColor -State $abortedState -ExpectedColor 'red'
     }
 
     Test-Step 'runtime logbook has no errors after all tests' -Setup {

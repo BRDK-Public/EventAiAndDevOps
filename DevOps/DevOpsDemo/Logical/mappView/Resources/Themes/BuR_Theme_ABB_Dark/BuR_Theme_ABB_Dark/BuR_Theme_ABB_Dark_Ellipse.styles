@@ -83,4 +83,12 @@
     lineColor="${theme_WidgetStrokeColorCollection}"
     opacity="1" />
 
+	<Style
+    id="grey"
+    xsi:type="widgets.brease.Ellipse"
+    borderWidth="2px"
+    backColor="${theme_WidgetDisabledStrokeColor}"
+    lineColor="${theme_WidgetStrokeColorCollection}"
+    opacity="1" />
+
 </Styles>
